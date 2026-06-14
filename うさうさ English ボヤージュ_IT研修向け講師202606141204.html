@@ -1,0 +1,1376 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<!-- English Edition v1.3.0 (2026-06-14): ①過去の学習記録ローカル保存(window.storage)＋AI要約 ②出力 md/PDF/CSV/メモ/TXT/Excel ③英語アクセント 英/米/一般 切替（発音・綴り・IPA） ④「🐰そだてる」タブ：覚えると人参を食べて育つ育成ゲーム ⑤うさぎを丸く可愛く -->
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>うさうさ English ボヤージュ 🌏✈️🐰</title>
+<style>
+:root{
+  --field:#F2FAFF;--field-edge:#CCE6F4;--card:#FBFDFF;
+  --sky:#5BA8D4;--sky-d:#3C7DA8;--sky-l:#CDE6F4;--sky-xl:#EAF5FC;
+  --sun:#F4C95D;--sun-d:#D29A2C;--sun-l:#FBECC4;
+  --mint:#7FC8A9;--mint-d:#4C9A78;--mint-l:#DCF2E8;
+  --coral:#EC8E7E;--coral-l:#FBDDD4;--carrot:#FF8A3D;
+  --ink:#3E4A55;--ink-soft:#5E7180;--ink-faint:#9DB4C2;--shadow:rgba(70,110,140,.20);
+  --f-body:system-ui,-apple-system,"Hiragino Maru Gothic ProN","Hiragino Kaku Gothic ProN","Yu Gothic UI","Meiryo",sans-serif;
+  --f-head:"Hiragino Maru Gothic ProN","Yu Gothic UI",system-ui,sans-serif;
+  --f-en:Georgia,"Times New Roman",serif;--f-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:var(--f-body);color:var(--ink);min-height:100vh;
+  background:radial-gradient(ellipse 60px 22px at 18% 14%,rgba(255,255,255,.7) 55%,transparent 60%),
+    radial-gradient(ellipse 80px 26px at 82% 9%,rgba(255,255,255,.55) 55%,transparent 60%),
+    linear-gradient(180deg,#EAF6FD,#DCEEFA 55%,#CFE6F6);
+  -webkit-tap-highlight-color:transparent;position:relative;overflow-x:hidden}
+#crumbs{position:fixed;inset:0;z-index:0;pointer-events:none}
+.wrap{position:relative;z-index:3;max-width:820px;margin:0 auto;padding:22px 18px 90px}
+
+.hero{text-align:center;margin-bottom:14px}
+.logo{width:clamp(80px,18vw,112px);margin:0 auto;display:block;filter:drop-shadow(0 8px 10px rgba(70,110,140,.28));animation:fly 5s ease-in-out infinite}
+@keyframes fly{0%,100%{transform:translateY(0) rotate(-1.5deg)}50%{transform:translateY(-7px) rotate(1.5deg)}}
+.hero h1{font-family:var(--f-head);font-weight:800;font-size:clamp(1.35rem,4.4vw,2rem);margin:.3rem 0 .1rem;
+  background:linear-gradient(90deg,var(--sky-d),var(--coral),var(--sky-d));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero .en{font-family:var(--f-en);font-style:italic;color:var(--ink-soft);font-size:clamp(.78rem,2.1vw,.95rem)}
+.badges{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:8px}
+.badge{font-size:.72rem;font-weight:700;padding:.28em .8em;border-radius:999px;border:1.5px solid transparent}
+.badge-ver{background:var(--sky-d);color:#fff}.badge-test{background:var(--mint-l);color:var(--mint-d);border-color:var(--mint)}.badge-api{background:var(--sun-l);color:#8a6a13;border-color:var(--sun-d)}
+.gentle{display:inline-block;cursor:pointer;font-weight:700;font-size:.82rem;border-radius:999px;padding:.5em 1.1em;margin-top:10px;border:2px solid var(--mint);background:#fff;color:var(--mint-d);transition:.15s}
+.gentle.on{background:linear-gradient(135deg,var(--mint),var(--mint-d));color:#fff;border-color:transparent}
+
+.tabnav{display:flex;gap:8px;justify-content:center;margin:10px 0 16px;position:sticky;top:6px;z-index:5}
+.tabbtn{cursor:pointer;font-weight:800;font-size:.92rem;border:2px solid var(--sky-l);background:#fff;color:var(--sky-d);border-radius:999px;padding:.6em 1.3em;box-shadow:0 8px 18px -12px var(--shadow);transition:.15s}
+.tabbtn.on{background:linear-gradient(135deg,var(--sky),var(--sky-d));color:#fff;border-color:transparent}
+
+.card{background:var(--card);border-radius:24px;padding:calc(clamp(18px,4vw,28px) + 18px) clamp(18px,4vw,28px) clamp(18px,4vw,28px);
+  margin-bottom:16px;box-shadow:0 18px 42px -22px var(--shadow);border:1.5px solid var(--sky-xl);position:relative;overflow:hidden}
+.card::after{content:"";position:absolute;left:0;right:0;top:0;height:24px;background:linear-gradient(90deg,var(--sky-d),var(--sky) 40%,var(--mint) 70%,var(--sun))}
+.card .seeds{position:absolute;left:0;right:0;top:24px;height:10px;z-index:2;background-image:radial-gradient(circle 4px at center,var(--card) 60%,transparent 64%);background-size:18px 10px;background-repeat:repeat-x}
+.card .layers{position:absolute;left:0;top:24px;bottom:0;width:7px;background:linear-gradient(180deg,var(--sky) 0 34%,var(--mint) 34% 60%,var(--sun) 60% 100%)}
+.card h2{font-family:var(--f-head);font-weight:800;font-size:1.14rem;color:var(--sky-d);margin-bottom:.15rem;display:flex;align-items:center;gap:.5rem}
+.card .cap{font-size:.8rem;color:var(--ink-faint);margin-bottom:1rem;font-family:var(--f-en);font-style:italic}
+
+label.fl{display:block;font-size:.82rem;font-weight:700;color:var(--ink-soft);margin:.9rem 0 .35rem}
+label.fl .q{font-weight:500;color:var(--ink-faint);font-size:.92em}
+input[type=text],input[type=password],input[type=number],textarea,select{width:100%;background:#fff;border:1.5px solid var(--field-edge);border-radius:13px;color:var(--ink);padding:10px 13px;font-family:var(--f-body);font-size:.95rem;resize:vertical;transition:.15s}
+textarea{min-height:60px;line-height:1.6}
+input:focus,textarea:focus,select:focus{outline:none;border-color:var(--sky);box-shadow:0 0 0 3px var(--sky-xl)}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1;min-width:140px}
+
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{cursor:pointer;font-size:.8rem;font-weight:500;padding:.4em .85em;border-radius:999px;border:2px solid var(--field-edge);background:#fff;color:var(--ink-soft);transition:.15s}
+.chip.on{border-color:var(--sky);background:var(--sky-xl);color:var(--sky-d);font-weight:700}
+
+.btn{font-family:var(--f-body);font-weight:700;cursor:pointer;border:none;border-radius:999px;padding:13px;font-size:.98rem;color:#fff;text-shadow:0 1px 2px rgba(50,90,120,.3);background:linear-gradient(180deg,var(--sky) 0 50%,var(--sky-d) 100%);box-shadow:0 12px 24px -12px rgba(70,110,140,.5),inset 0 2px 0 rgba(255,255,255,.45);transition:.2s;width:100%}
+.btn:hover{filter:brightness(1.04) saturate(1.05);transform:translateY(-1px)}.btn:disabled{opacity:.6;cursor:wait;transform:none;filter:none}
+.btn.make{font-size:1.05rem;padding:15px;background:linear-gradient(180deg,var(--coral) 0 50%,#d96f5d 100%)}
+.btn.soft{background:linear-gradient(180deg,#fff,var(--sky-l));color:var(--sky-d);text-shadow:none;border:2px solid var(--sky-l);box-shadow:none}
+.btn.cheese{background:linear-gradient(180deg,var(--sun-l) 0 30%,var(--sun-d) 100%);color:#7a5413;text-shadow:none}
+.btn.mint{background:linear-gradient(180deg,var(--mint) 0 50%,var(--mint-d) 100%)}
+.btn.carrot{background:linear-gradient(180deg,#FFB070 0 45%,var(--carrot) 100%)}
+
+.msg{font-size:.82rem;margin-top:10px;padding:9px 13px;border-radius:11px;display:none}
+.msg.ok{display:block;background:var(--mint-l);border:1px solid var(--mint);color:var(--mint-d)}
+.msg.err{display:block;background:var(--coral-l);border:1px solid var(--coral);color:#9c4b41}
+.hintline{font-size:.74rem;color:var(--ink-faint);margin-top:.45rem;line-height:1.55}
+details summary{color:var(--sky-d)}
+
+.ltabs{display:flex;gap:7px;margin:4px 0 10px;flex-wrap:wrap}
+.ltab{flex:1;min-width:84px;cursor:pointer;font-weight:700;font-size:.86rem;border:1.5px solid var(--sky-xl);background:#fff;color:var(--ink-soft);padding:.55rem;border-radius:12px;text-align:center}
+.ltab.on{background:linear-gradient(135deg,var(--sun),var(--sun-d));color:#7a5413;border-color:transparent}
+.ltab .cnt{font-size:.72rem;opacity:.75}
+
+.spk{cursor:pointer;font-size:.74rem;font-weight:700;border:1.5px solid var(--sky-l);background:#fff;color:var(--sky-d);border-radius:8px;padding:.22em .55em;transition:.15s}
+.spk:hover{background:var(--sky-l)}.spk.on{background:var(--sky);color:#fff;border-color:transparent;animation:pulse 1s ease-in-out infinite}
+@keyframes pulse{50%{filter:brightness(1.15)}}
+.ipa{font-family:var(--f-mono);color:var(--ink-soft);font-size:.82rem;background:#fff;border:1px solid var(--sky-xl);border-radius:6px;padding:.1em .5em}
+
+.fcard{background:var(--field);border:1.5px solid var(--sky-xl);border-radius:14px;padding:13px;margin-bottom:9px;cursor:pointer;transition:.15s}
+.fcard:hover{border-color:var(--sky)}
+.fcard .fq{font-weight:700;font-size:.96rem;color:var(--ink);line-height:1.5}
+.fcard .ftag{display:inline-block;font-size:.68rem;font-weight:700;padding:.2em .7em;border-radius:999px;background:var(--sun-l);color:#7a5413;margin-bottom:.4rem}
+.fcard .fa{font-size:.9rem;color:var(--mint-d);line-height:1.6;margin-top:.5rem;padding-top:.5rem;border-top:1px dashed var(--sky-xl);display:none;align-items:center;gap:.5rem;flex-wrap:wrap}
+.fcard.flip .fa{display:flex}.fcard .ftip{font-size:.74rem;color:var(--ink-faint);margin-top:.4rem}
+.fcard.g0{border-color:var(--mint);background:linear-gradient(180deg,var(--mint-l),var(--field))}
+.fcard.g1{border-color:var(--sun-d);background:linear-gradient(180deg,var(--sun-l),var(--field))}
+.fcard.g2{border-color:var(--coral);background:linear-gradient(180deg,var(--coral-l),var(--field))}
+.grade{display:none;gap:6px;margin-top:.55rem;padding-top:.55rem;border-top:1px dashed var(--sky-xl)}
+.fcard.flip .grade{display:flex}
+.gbtn{flex:1;cursor:pointer;font-weight:700;font-size:.82rem;border:2px solid var(--field-edge);background:#fff;color:var(--ink-soft);border-radius:10px;padding:.45rem;text-align:center}
+.gbtn.s0{border-color:var(--mint);color:var(--mint-d)}.gbtn.s0.on{background:var(--mint);color:#fff}
+.gbtn.s1{border-color:var(--sun-d);color:#7a5413}.gbtn.s1.on{background:var(--sun-d);color:#fff}
+.gbtn.s2{border-color:var(--coral);color:#9c4b41}.gbtn.s2.on{background:var(--coral);color:#fff}
+.fnext{font-size:.74rem;color:var(--mint-d);font-weight:700;margin-top:.4rem;display:none}.fcard.graded .fnext{display:block}
+
+.d10{background:var(--field);border:1.5px solid var(--sky-xl);border-radius:14px;padding:11px 13px;margin-bottom:8px}
+.d10 .d-en{font-weight:800;color:var(--sky-d);font-size:1.02rem;display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
+.d10 .d-num{flex:0 0 auto;font-size:.72rem;font-weight:700;background:var(--sun);color:#7a5413;border-radius:999px;padding:.1em .6em}
+.d10 .d-mean{font-size:.9rem;color:var(--ink);margin-top:.25rem}
+.d10 .d-scene{font-size:.78rem;color:var(--mint-d);background:var(--mint-l);border-radius:8px;padding:.25em .65em;display:inline-block;margin-top:.45rem}
+.d10 .d-ex{font-size:.86rem;color:var(--ink-soft);margin-top:.45rem;background:#fff;border:1px solid var(--sky-xl);border-radius:8px;padding:.45em .6em;display:flex;align-items:center;gap:.5rem;justify-content:space-between}
+.d10 .d-ex .t{flex:1}.d10 .d-ex .jp{display:block;color:var(--ink-faint);font-size:.92em;margin-top:.15rem}
+
+.pet-wrap{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.pet-stage{width:clamp(120px,32vw,170px);flex:0 0 auto}.pet-stage svg{width:100%;display:block}
+.pet-stage.bounce{animation:pop .55s}
+@keyframes pop{0%{transform:scale(1)}28%{transform:scale(1.13) rotate(-4deg)}55%{transform:scale(.96) rotate(2deg)}100%{transform:scale(1)}}
+.pet-info{flex:1;min-width:170px}
+.pet-line{display:flex;justify-content:space-between;font-size:.82rem;font-weight:700;color:var(--ink-soft);margin-top:.4rem}
+.meter{height:12px;background:var(--sky-xl);border-radius:999px;overflow:hidden;margin:.2rem 0 .1rem}
+.meter>i{display:block;height:100%;border-radius:999px;transition:width .3s}
+.meter.exp>i{background:linear-gradient(90deg,var(--sky),var(--sky-d))}.meter.happy>i{background:linear-gradient(90deg,var(--coral),#e8745f)}
+.carrot-count{font-weight:800;color:var(--carrot);font-size:1.05rem}
+.pet-mini{display:flex;align-items:center;gap:10px;background:linear-gradient(135deg,var(--sun-l),var(--coral-l));border:1.5px solid var(--sun);border-radius:14px;padding:8px 12px;font-weight:700;color:#8a5a1f;font-size:.86rem}
+.pet-mini .mini-svg{width:42px;flex:0 0 auto}
+
+.gcard2{background:var(--field);border:1.5px solid var(--sky-xl);border-radius:16px;padding:18px;text-align:center}
+.gprog{font-size:.78rem;color:var(--ink-faint);margin-bottom:.4rem}
+.gfront{font-size:1.3rem;font-weight:800;color:var(--sky-d);margin:.5rem 0;line-height:1.5;display:flex;align-items:center;justify-content:center;gap:.5rem;flex-wrap:wrap}
+.gback{font-size:1rem;color:var(--mint-d);margin:.4rem 0 .2rem;display:none;line-height:1.5}.gcard2.show .gback{display:block}
+.gbtns{display:flex;gap:8px;margin-top:10px}.gbtns .btn{flex:1}
+.gsum .big{font-size:1.7rem;font-weight:800;color:var(--mint-d);margin:.3rem 0}
+
+.tier{background:var(--field);border:1.5px solid var(--sky-xl);border-radius:14px;padding:12px 13px;margin-bottom:9px}
+.tier .tl{display:inline-block;font-size:.7rem;font-weight:700;padding:.2em .7em;border-radius:999px;margin-bottom:.4rem}
+.tier.t0 .tl{background:var(--mint-l);color:var(--mint-d)}.tier.t1 .tl{background:var(--sun-l);color:#7a5413}.tier.t2 .tl{background:var(--sky-xl);color:var(--sky-d)}.tier.t3 .tl{background:var(--coral-l);color:#9c4b41}
+.tier .tt{font-size:.9rem;line-height:1.6;color:var(--ink)}
+.rcount{font-size:.82rem;color:var(--mint-d);background:var(--mint-l);border:1px solid var(--mint);border-radius:10px;padding:7px 12px;margin-bottom:10px;display:none}
+.rempty{font-size:.84rem;color:var(--ink-faint);text-align:center;padding:18px}
+
+.toeic-tag{display:inline-block;font-size:.72rem;font-weight:800;border-radius:999px;padding:.2em .7em;margin-bottom:.3rem}
+.toeic-box{background:var(--field);border:1.5px solid var(--sky-xl);border-radius:14px;padding:12px 13px}
+.toeic-box ul{margin:.2rem 0 .6rem 1.1rem}.toeic-box li{margin:.18rem 0;font-size:.88rem;line-height:1.5}
+
+.ph{background:var(--field);border:1.5px solid var(--sky-xl);border-radius:14px;padding:13px}
+.phcmd{font-family:var(--f-mono);font-weight:800;color:var(--sky-d);font-size:1rem;display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;margin-bottom:8px}
+.fm{font-size:.7rem;font-weight:700;padding:.2em .7em;border-radius:999px}
+.fm.f0{background:var(--mint-l);color:var(--mint-d)}.fm.f1{background:var(--sun-l);color:#8a6a13}.fm.f2{background:#FCE3C8;color:#9c5a1f}.fm.f3{background:var(--coral-l);color:#9c4b41}
+.whh{display:flex;flex-direction:column;gap:6px}
+.wrow{display:flex;gap:8px;background:#fff;border:1px solid var(--sky-xl);border-radius:10px;padding:8px 10px}
+.wtag{flex:0 0 auto;font-size:.7rem;font-weight:700;border-radius:999px;padding:.25em .6em;height:fit-content}
+.w-why .wtag{background:var(--sun-l);color:#8a6a13}.w-what .wtag{background:var(--sky-xl);color:var(--sky-d)}.w-how .wtag{background:var(--mint-l);color:var(--mint-d)}
+.wbody{font-size:.88rem;line-height:1.6;color:var(--ink)}
+.exrow{display:flex;align-items:center;gap:8px;margin-top:6px;background:#283039;border-radius:10px;padding:7px 10px}
+.exrow code{flex:1;font-family:var(--f-mono);font-size:.82rem;color:#d8e8cc;word-break:break-word}
+.cpy{flex:0 0 auto;cursor:pointer;font-size:.74rem;font-weight:700;border:1.5px solid var(--sky-l);background:#fff;color:var(--sky-d);border-radius:8px;padding:.32em .65em}.cpy.done{background:var(--mint);color:#fff;border-color:transparent}
+.dz-note{margin-top:8px;font-size:.8rem;border-radius:10px;padding:8px 10px;line-height:1.55}.dz-note.f2{background:#FCE3C8;color:#9c5a1f}.dz-note.f3{background:var(--coral-l);color:#9c4b41}
+
+.corr-box{background:var(--field);border:1.5px solid var(--sky-xl);border-radius:14px;padding:12px 13px}
+.corr-enc{background:linear-gradient(135deg,var(--sun-l),var(--coral-l));border:1.5px solid var(--sun);border-radius:11px;padding:9px 12px;font-size:.9rem;line-height:1.6;margin-bottom:8px}
+.corr-good{background:#fff;border:1.5px solid var(--mint);border-radius:11px;padding:9px 12px;margin-bottom:8px}
+.corr-good .lbl{font-size:.72rem;font-weight:800;color:var(--mint-d);display:block;margin-bottom:.25rem}
+.corr-good .txt{font-size:.95rem;color:var(--ink);line-height:1.55;display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
+.corr-fix{background:#fff;border:1px solid var(--sky-xl);border-radius:10px;padding:8px 10px;margin-bottom:6px;font-size:.86rem;line-height:1.6}
+.corr-fix .o{color:#9c4b41;text-decoration:line-through}.corr-fix .n{color:var(--mint-d);font-weight:700}.corr-fix .why{display:block;color:var(--ink-soft);font-size:.92em;margin-top:.2rem}
+
+.mt-card{border-radius:14px;padding:12px 14px;margin-bottom:8px;font-size:.92rem;line-height:1.75}
+.mt-card .ml{display:inline-block;font-size:.72rem;font-weight:800;padding:.2em .75em;border-radius:999px;margin-bottom:.4rem}
+.mt-praise{background:linear-gradient(135deg,var(--sun-l),var(--coral-l));border:1.5px solid var(--sun)}.mt-praise .ml{background:#fff;color:var(--coral)}
+.mt-tip{background:var(--sky-xl);border:1.5px solid var(--sky-l)}.mt-tip .ml{background:#fff;color:var(--sky-d)}
+.mt-step{background:var(--mint-l);border:1.5px solid var(--mint)}.mt-step .ml{background:#fff;color:var(--mint-d)}.mt-step ul{margin:.2rem 0 0 1.1rem}.mt-step li{margin:.18rem 0}
+
+.spk-result{background:var(--field);border:1.5px solid var(--sky-xl);border-radius:14px;padding:12px 13px}
+.spk-score{font-weight:800;font-size:1.3rem}.spk-words{font-size:1rem;line-height:1.9;margin-top:.5rem}
+.wd-ok{color:var(--mint-d);font-weight:700}.wd-no{color:var(--coral);text-decoration:underline dotted}
+.spk-heard{font-size:.82rem;color:var(--ink-soft);margin-top:.5rem;background:#fff;border:1px solid var(--sky-xl);border-radius:8px;padding:.45em .6em}
+
+.hist{background:var(--field);border:1px solid var(--sky-xl);border-radius:12px;padding:9px 12px;margin-bottom:7px;display:flex;gap:8px;align-items:flex-start}
+.hist .hd{flex:0 0 auto;font-weight:800;color:var(--sky-d);font-size:.8rem}
+.hist .hb{flex:1;font-size:.84rem;line-height:1.5;color:var(--ink)}
+.hist .hb small{color:var(--ink-faint)}
+.hist .hx{flex:0 0 auto;cursor:pointer;border:none;background:none;color:var(--coral);font-weight:800}
+
+.sched{display:flex;flex-direction:column;gap:7px}
+.srow{display:flex;align-items:center;gap:10px;background:var(--field);border:1px solid var(--sky-xl);border-radius:12px;padding:9px 12px}
+.srow .sd{flex:0 0 auto;font-weight:800;color:var(--sky-d);font-size:.92rem}.srow .sl{flex:1;font-size:.84rem;color:var(--ink-soft)}.srow .sdate{flex:0 0 auto;font-size:.8rem;color:var(--mint-d);font-weight:700}
+
+.out textarea{min-height:200px;font-family:var(--f-mono);font-size:.82rem;line-height:1.6;background:#FBFCFF;margin-top:6px}
+.foot{text-align:center;color:var(--ink-faint);font-size:.78rem;margin-top:18px;font-family:var(--f-en);font-style:italic}.foot::before{content:"✈️ "}
+.tstat{display:flex;align-items:center;gap:8px;font-size:.84rem;padding:8px 12px;border-radius:10px;margin-bottom:4px}
+.tstat.pass{background:var(--mint-l);border:1px solid var(--mint);color:var(--mint-d)}.tstat.fail{background:var(--coral-l);border:1px solid var(--coral);color:#9c4b41}
+.tline{display:flex;gap:8px;font-size:.78rem;padding:3px 6px;border-bottom:1px dashed var(--sky-xl)}.tline .nm{flex:1}.tline .dt{color:#9c4b41;font-size:.72rem}
+#log-box .l-error{color:#ff9a8a}#log-box .l-warn{color:#ffd479}#log-box .l-info,#log-box .l-log{color:#cfe8b8}
+#mascot{position:fixed;right:14px;bottom:12px;width:clamp(60px,13vw,86px);z-index:4;pointer-events:none;filter:drop-shadow(0 6px 8px rgba(60,90,120,.25));animation:bob 3.6s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+</style>
+</head>
+<body data-version="v1.3.0" data-tested="2026-06-14">
+<canvas id="crumbs"></canvas>
+<div class="wrap">
+
+  <div class="hero">
+    <svg class="logo" viewBox="0 0 120 110" xmlns="http://www.w3.org/2000/svg" aria-label="地球と飛行機">
+      <circle cx="56" cy="62" r="34" fill="#5BA8D4"/>
+      <path d="M30 50 Q46 44 60 50 Q74 56 86 48" stroke="#CDEFEE" stroke-width="2" fill="none" stroke-linecap="round" opacity=".7"/>
+      <path d="M24 70 Q42 78 60 72 Q78 66 90 74" stroke="#CDEFEE" stroke-width="2" fill="none" stroke-linecap="round" opacity=".7"/>
+      <path d="M40 44 q10-6 18 2 q6 8 -2 12 q-12 4 -18-4 q-2-6 2-10z" fill="#7FC8A9"/>
+      <path d="M62 66 q12-4 16 6 q2 8 -8 10 q-12 2 -12-8 q0-6 4-8z" fill="#7FC8A9"/>
+      <circle cx="56" cy="62" r="34" fill="none" stroke="#3C7DA8" stroke-width="2"/>
+      <path d="M14 26 Q50 6 96 18" stroke="#F4C95D" stroke-width="2.4" fill="none" stroke-dasharray="4 5" stroke-linecap="round"/>
+      <g transform="translate(96 18) rotate(28)"><path d="M0 0 l-14 4 l3 -6 l-9 -2 l2 -3 l11 1 l8 -7 l3 1 l-3 9 l9 5 l-1 3z" fill="#fff" stroke="#3C7DA8" stroke-width="1.2"/></g>
+      <circle cx="100" cy="92" r="9" fill="#F4C95D"/>
+    </svg>
+    <h1>うさうさ English ボヤージュ</h1>
+    <div class="en">English Voyage — learn, raise your bunny, and set sail 🌏✈️🐰</div>
+    <div class="badges">
+      <span class="badge badge-ver">v1.3.0</span>
+      <span class="badge badge-test">✓ tested 2026-06-14</span>
+      <span class="badge badge-api">API あり／なし対応</span>
+    </div>
+    <div><button id="gentle-toggle" class="gentle on">🫶 やさしくサポート：ON</button></div>
+  </div>
+
+  <div class="tabnav" style="flex-wrap:wrap">
+    <button class="tabbtn on" id="tab-study" data-view="study">📚 がくしゅう</button>
+    <button class="tabbtn" id="tab-raise" data-view="raise">🐰 そだてる</button>
+    <button class="tabbtn" id="tab-eng" data-view="eng">💻 エンジニア</button>
+    <button class="tabbtn" id="tab-teach" data-view="teach">🎓 講師英語</button>
+  </div>
+
+  <!-- ============ そだてるタブ ============ -->
+  <div id="view-raise" style="display:none">
+    <div id="due-banner" style="background:linear-gradient(135deg,var(--sun-l),var(--coral-l));border:1.5px solid var(--sun);border-radius:14px;padding:11px 14px;margin-bottom:14px;font-weight:700;color:#8a5a1f;font-size:.9rem"></div>
+    <div class="card">
+      <div class="seeds"></div><div class="layers"></div>
+      <h2>🐰 うさうさ農園（覚えて育てる）</h2>
+      <p class="cap">単語に正解すると、うさぎが人参をもぐもぐ。覚えるほど育ちます</p>
+      <div class="pet-wrap">
+        <div class="pet-stage" id="pet-stage2"></div>
+        <div class="pet-info">
+          <div class="pet-line"><span id="pet-level2">Lv.1</span><span>🥕 <span class="carrot-count" id="pet-carrots2">0</span> 本</span></div>
+          <div style="font-size:.74rem;color:var(--ink-faint);margin-top:.4rem">けいけんち</div>
+          <div class="meter exp"><i id="pet-exp2" style="width:0%"></i></div>
+          <div style="font-size:.74rem;color:var(--ink-faint);margin-top:.3rem">ごきげん</div>
+          <div class="meter happy"><i id="pet-happy2" style="width:50%"></i></div>
+        </div>
+      </div>
+      <button class="btn carrot" id="pet-feed2" style="margin-top:12px">🥕 にんじんをあげる</button>
+      <div class="msg" id="petMsg2"></div>
+    </div>
+    <div class="card">
+      <div class="seeds"></div><div class="layers"></div>
+      <h2>🎮 そだてゲーム（覚える＝ごはん）</h2>
+      <p class="cap">作った単語・カードから出題。「覚えた」でうさぎが食べて育ちます</p>
+      <button class="btn make" id="rg-start">▶ スタート</button>
+      <div id="rg-stage" style="margin-top:12px"></div>
+      <div class="msg" id="rgMsg"></div>
+      <p class="hintline">🥕「📅今日の10個」や🃏カードを先に作るとネタが増えます。終わったら結果もDLできます。</p>
+    </div>
+    <div class="card">
+      <div class="seeds"></div><div class="layers"></div>
+      <h2>📖 単語フレーズ集（聞いて・書いて照らす）</h2>
+      <p class="cap">テーマで集を作り、🔊聞きながら覚え、✍️書いてAIで照らし合わせ</p>
+      <label class="fl">テーマ <span class="q">(任意・場面は学習タブの選択を使用)</span></label>
+      <input type="text" id="col-topic" placeholder="例：空港で使う英語 / 会議の相づち / 自己紹介">
+      <div class="row" style="margin-top:8px">
+        <div style="flex:0 0 45%"><label class="fl">個数</label><select id="col-num"><option>8</option><option selected>10</option><option>15</option></select></div>
+      </div>
+      <button class="btn make" id="col-ai" style="margin-top:10px">🪄 単語フレーズ集を作る（AI）</button>
+      <div class="row" style="margin-top:8px">
+        <button class="btn cheese" id="col-listen" style="flex:1">🔊 通して聞く</button>
+        <button class="btn mint" id="col-write" style="flex:1">✍️ 書いて照らす練習</button>
+      </div>
+      <div class="row" style="margin-top:8px">
+        <button class="btn make" id="col-mem" style="flex:1">🧠 暗記モード（思い出す練習）</button>
+      </div>
+      <label class="fl" style="margin-top:8px">暗記の向き</label>
+      <div class="chips" id="mem-dir">
+        <span class="chip on" data-v="en2jp">英語 → 意味</span>
+        <span class="chip" data-v="jp2en">意味 → 英語</span>
+        <span class="chip" data-v="alt">🔀 交互</span>
+      </div>
+      <label class="fl" style="margin-top:8px">出題範囲（忘却曲線）</label>
+      <div class="chips" id="mem-mode">
+        <span class="chip on" data-v="due">📆 今日の復習だけ</span>
+        <span class="chip" data-v="all">ぜんぶ</span>
+      </div>
+      <div id="mem-stage" style="margin-top:12px"></div>
+      <div id="col-list" style="margin-top:12px"></div>
+      <div id="wp-stage" style="margin-top:12px"></div>
+      <div class="msg" id="colMsg"></div>
+      <p class="hintline">✍️ 意味を見て英語を書く →「照らす」で答え合わせ。🔊ヒントで音を聞きながらでもOK。正解するとうさぎが🥕を食べて育ちます。AI採点なら言い換えや小さなミスもやさしく判定。</p>
+    </div>
+  </div>
+
+  <!-- ============ エンジニア英語タブ ============ -->
+  <div id="view-eng" style="display:none">
+    <div class="card">
+      <div class="seeds"></div><div class="layers"></div>
+      <h2>💻 エンジニア英語</h2>
+      <p class="cap">コードレビュー・進捗共有・障害対応など、現場でそのまま使える英語</p>
+      <label class="fl">場面</label>
+      <div class="chips" id="eng-scene">
+        <span class="chip on" data-v="コードレビュー（指摘・提案）">コードレビュー</span>
+        <span class="chip" data-v="スタンドアップ／進捗共有">進捗共有</span>
+        <span class="chip" data-v="設計・仕様の説明">設計説明</span>
+        <span class="chip" data-v="障害対応・デバッグ">障害対応</span>
+        <span class="chip" data-v="PR・コミット・チケット">PR/チケット</span>
+        <span class="chip" data-v="ペアプロ・質問する">質問する</span>
+        <span class="chip" data-v="技術用語の説明">技術用語</span>
+      </div>
+      <label class="fl">テーマ <span class="q">(任意)</span></label>
+      <input type="text" id="eng-topic" placeholder="例：null チェックの指摘 / API設計 / メモリリーク">
+      <div class="row" style="margin-top:6px"><div style="flex:0 0 45%"><label class="fl">個数</label><select id="eng-num"><option>6</option><option selected>8</option><option>12</option></select></div></div>
+      <button class="btn make" id="eng-ai" style="margin-top:10px">🪄 現場フレーズを作る（AI）</button>
+      <div class="row" style="margin-top:8px">
+        <button class="btn cheese" id="eng-listen" style="flex:1">🔊 通して聞く</button>
+        <button class="btn mint" id="eng-tocollect" style="flex:1">📖 暗記集に追加</button>
+      </div>
+      <button class="btn soft" id="eng-tocards" style="margin-top:8px">🃏 全部カードに追加</button>
+      <div id="eng-list" style="margin-top:12px"></div>
+      <div class="msg" id="engMsg"></div>
+      <p class="hintline">🔊発音（英/米/一般に連動）・📋コピー・🃏カード化・📖そだてるタブの暗記集へ送れます。</p>
+    </div>
+  </div>
+
+  <!-- ============ IT研修講師英語タブ ============ -->
+  <div id="view-teach" style="display:none">
+    <div class="card">
+      <div class="seeds"></div><div class="layers"></div>
+      <h2>🎓 IT研修講師英語</h2>
+      <p class="cap">授業の進行・説明・質問対応・励ましを英語で。うさうさ先生の現場英語</p>
+      <label class="fl">場面</label>
+      <div class="chips" id="teach-scene">
+        <span class="chip on" data-v="授業の開始・進行">開始・進行</span>
+        <span class="chip" data-v="概念をやさしく説明する">やさしく説明</span>
+        <span class="chip" data-v="手順・ハンズオン誘導">ハンズオン誘導</span>
+        <span class="chip" data-v="質問対応・理解の確認">質問対応・確認</span>
+        <span class="chip" data-v="励ます・フィードバック">励ます・FB</span>
+        <span class="chip" data-v="トラブル対応（環境構築など）">トラブル対応</span>
+        <span class="chip" data-v="まとめ・締め">まとめ・締め</span>
+      </div>
+      <label class="fl">テーマ <span class="q">(任意)</span></label>
+      <input type="text" id="teach-topic" placeholder="例：権限の説明 / 進捗の確認 / 間違いをやさしく指摘">
+      <div class="row" style="margin-top:6px"><div style="flex:0 0 45%"><label class="fl">個数</label><select id="teach-num"><option>6</option><option selected>8</option><option>12</option></select></div></div>
+      <button class="btn make" id="teach-ai" style="margin-top:10px">🪄 授業で使う英語を作る（AI）</button>
+      <div class="row" style="margin-top:8px">
+        <button class="btn cheese" id="teach-listen" style="flex:1">🔊 通して聞く</button>
+        <button class="btn mint" id="teach-tocollect" style="flex:1">📖 暗記集に追加</button>
+      </div>
+      <button class="btn soft" id="teach-tocards" style="margin-top:8px">🃏 全部カードに追加</button>
+      <div id="teach-list" style="margin-top:12px"></div>
+      <div class="msg" id="teachMsg"></div>
+      <p class="hintline">🐰 受講生にやさしく伝わる、ポジティブで明確な言い回しを中心に作ります。</p>
+    </div>
+  </div>
+
+  <!-- ============ がくしゅうタブ ============ -->
+  <div id="view-study">
+
+  <div class="card">
+    <div class="seeds"></div><div class="layers"></div>
+    <h2>📖 これは何？ ＆ 設定</h2>
+    <p class="cap">英語を思い出す力で定着 → うさぎを育てる学習ツール</p>
+    <p style="font-size:.9rem;line-height:1.8;color:var(--ink)">📅今日の10個・🃏カード・🎮ゲームで覚え、🥕で🐰うさぎを育て、🎤発音・📝添削・🎯TOEICも。記録はローカル保存、出力は md/PDF/CSV/メモ/TXT/Excel。</p>
+    <label class="fl">🗣 英語アクセント <span class="q">(発音・綴り・発音記号に反映)</span></label>
+    <div class="chips" id="accent">
+      <span class="chip on" data-v="アメリカ英語">🇺🇸 アメリカ英語</span>
+      <span class="chip" data-v="イギリス英語">🇬🇧 イギリス英語</span>
+      <span class="chip" data-v="一般（ニュートラル）">🌐 一般</span>
+    </div>
+    <details style="margin-top:12px"><summary style="cursor:pointer;font-weight:700;padding:4px 0">▶ 使い方（かんたん）</summary>
+      <div style="font-size:.85rem;line-height:1.85;padding:6px 2px">① 場面とアクセントを選ぶ → ② 📅今日の10個を作る → ③ 🃏カードで仕分け（◎で🥕）→ ④ 🐰そだてるタブでうさぎにあげる → ⑤ 📌記録を保存 → ⑥ 📦出力。AIなしでも手入力で動きます。🔒 個人情報は入れず、APIキーは保存・出力に含めません。</div>
+    </details>
+  </div>
+
+  <div class="card">
+    <div class="seeds"></div><div class="layers"></div>
+    <h2>🔑 AI機能の設定</h2>
+    <p class="cap">claude.aiプレビュー内なら不要。外部で使うときだけキー</p>
+    <div class="row" style="align-items:flex-end">
+      <div style="flex:3"><input type="password" id="api-key" placeholder="sk-ant-...（未入力ならプレビュー環境で動作）" autocomplete="off"></div>
+      <div style="flex:0 0 auto"><button class="btn soft" id="api-toggle" style="padding:10px 14px">👁 表示</button></div>
+    </div>
+    <div id="api-status" class="badge" style="display:inline-block;margin-top:10px;background:var(--sun-l);color:#8a6a13">🟡 未設定</div>
+  </div>
+
+  <div class="card">
+    <div class="seeds"></div><div class="layers"></div>
+    <div class="pet-mini"><div class="mini-svg" id="pet-mini-svg"></div><span id="pet-mini-text">Lv.1 ／ 🥕0本 — 🐰そだてるタブで育てよう！</span></div>
+  </div>
+
+  <div class="card">
+    <div class="seeds"></div><div class="layers"></div>
+    <h2>📅 今日の10個（単語＆フレーズ）</h2>
+    <p class="cap">入門レベル。意味・使うシーン・例文・発音記号つき</p>
+    <label class="fl">場面（シーン）</label>
+    <div class="chips" id="scene">
+      <span class="chip on" data-v="日常会話">日常会話</span>
+      <span class="chip" data-v="自己紹介">自己紹介</span>
+      <span class="chip" data-v="雑談">雑談</span>
+      <span class="chip" data-v="面接">面接</span>
+      <span class="chip" data-v="MTG（会議）">MTG</span>
+      <span class="chip" data-v="報連相">報連相</span>
+      <span class="chip" data-v="ビジネスメール">ビジネスメール</span>
+      <span class="chip" data-v="TOEIC">TOEIC</span>
+      <span class="chip" data-v="英会話（フリートーク）">英会話</span>
+      <span class="chip" data-v="IT英語（実務）">IT英語</span>
+      <span class="chip" data-v="旅行・出張">旅行・出張</span>
+    </div>
+    <label class="fl">テーマ <span class="q">(任意)</span></label>
+    <input type="text" id="d10-topic" placeholder="例：あいさつ / 会議で使う動詞（空欄でもOK）">
+    <button class="btn make" id="d10-ai" style="margin-top:12px">🪄 今日の10個を作る（AI生成）</button>
+    <div class="row" style="margin-top:8px">
+      <button class="btn cheese" id="d10-speakall" style="flex:1">🔊 続けて読み上げ</button>
+      <button class="btn mint" id="d10-addall" style="flex:1">🃏 全部カードに追加</button>
+    </div>
+    <div id="d10-list" style="margin-top:12px"></div>
+    <div class="msg" id="d10Msg"></div>
+  </div>
+
+  <div class="card">
+    <div class="seeds"></div><div class="layers"></div>
+    <h2>📚 まとめて練習素材を作る</h2>
+    <p class="cap">範囲を指定して、レベル別カードを生成（発音記号つき）</p>
+    <label class="fl">学習テーマ・範囲</label>
+    <input type="text" id="topic" placeholder="例：会議でよく使う表現 / 自己紹介 / 完了形">
+    <div class="row">
+      <div><label class="fl">各レベルの枚数</label><select id="perLevel"><option>3</option><option selected>5</option><option>7</option><option>10</option></select></div>
+      <div><label class="fl">重点</label><div class="chips" id="focus" style="margin-top:.35rem">
+        <span class="chip on" data-v="バランス">バランス</span><span class="chip" data-v="語彙重視">語彙</span>
+        <span class="chip" data-v="会話表現重視">会話</span><span class="chip" data-v="文法重視">文法</span></div></div>
+    </div>
+    <label class="fl">含めるレベル</label>
+    <div class="chips" id="levels"><span class="chip on" data-v="初級">初級</span><span class="chip on" data-v="中級">中級</span><span class="chip on" data-v="上級">上級</span></div>
+    <label class="fl">📄 教材・単語リスト <span class="q">(任意)</span></label>
+    <textarea id="material" placeholder="英文・単語などを貼ると、その範囲に沿った素材になります。" style="min-height:70px"></textarea>
+    <button class="btn make" id="make" style="margin-top:14px">🌊 練習素材を作る（AI生成）</button>
+    <div class="msg" id="gMsg"></div>
+    <details id="manualBox" style="margin-top:14px">
+      <summary style="cursor:pointer;font-size:.84rem;font-weight:700;color:var(--mint-d)">✋ AIなしで手入力する</summary>
+      <div style="margin-top:10px">
+        <div class="row">
+          <div style="flex:0 0 30%"><label class="fl">レベル</label><select id="m-level"><option>初級</option><option>中級</option><option>上級</option></select></div>
+          <div><label class="fl">種類</label><select id="m-type"><option>単語</option><option>定型フレーズ</option><option>言い回し</option><option>文法</option><option>つまずき</option></select></div>
+        </div>
+        <label class="fl">問い（おもて）</label><input type="text" id="m-q" placeholder="例：『お世話になっております』を英語で？">
+        <label class="fl">答え（うら）</label><input type="text" id="m-a" placeholder="例：Thank you for your continued support.">
+        <label class="fl">🔉 発音記号(IPA) <span class="q">(任意)</span></label><input type="text" id="m-ipa" placeholder="例：/θæŋk juː/">
+        <button class="btn soft" id="m-add" style="margin-top:12px">➕ この1枚を足す</button>
+        <div class="msg" id="mMsg"></div>
+      </div>
+    </details>
+  </div>
+
+  <div class="card">
+    <div class="seeds"></div><div class="layers"></div>
+    <h2>🃏 復習カード</h2>
+    <p class="cap">タップで答え → 🔊発音・/.../ → ◎○△で仕分け（◎で🥕GET）</p>
+    <div class="ltabs" id="ltabs"></div>
+    <div class="rcount" id="rcount"></div>
+    <div id="rlist"><div class="rempty">まだ空っぽ。「📅今日の10個」か「🌊作る」で足してね🃏</div></div>
+    <div class="row" style="margin-top:8px"><button class="btn soft" id="flip-all">🔄 全部めくる／閉じる</button></div>
+  </div>
+
+  <div class="card">
+    <div class="seeds"></div><div class="layers"></div>
+    <h2>📌 学習記録（ローカル保存）</h2>
+    <p class="cap">今日の学習をこの端末に保存。AIが要約も書きます</p>
+    <label class="fl">メモ <span class="q">(任意)</span></label>
+    <input type="text" id="hist-note" placeholder="例：面接の自己紹介を練習した">
+    <div class="row" style="margin-top:10px">
+      <button class="btn mint" id="hist-ai" style="flex:1">🪄 AI要約して保存</button>
+      <button class="btn cheese" id="hist-save" style="flex:1">💾 そのまま保存</button>
+    </div>
+    <div id="hist-list" style="margin-top:12px"></div>
+    <div class="row" style="margin-top:8px">
+      <button class="btn soft" id="hist-dl">⬇ 記録を書き出す(md)</button>
+      <button class="btn soft" id="hist-clear">🧹 記録を全消去</button>
+    </div>
+    <div class="msg" id="histMsg"></div>
+    <p class="hintline">🔒 記録はこの端末のローカル（ブラウザ）に保存され、外部送信されません（AI要約のときだけ内容をAIへ送信）。</p>
+  </div>
+
+  <div class="card">
+    <div class="seeds"></div><div class="layers"></div>
+    <h2>🎯 TOEICスコア学習支援</h2>
+    <p class="cap">現在→目標スコアで、伸ばす領域と1週間プランを提案</p>
+    <div class="row">
+      <div><label class="fl">現在 <span class="q">(任意)</span></label><input type="number" id="toeic-now" placeholder="500" min="0" max="990"></div>
+      <div><label class="fl">目標</label><input type="number" id="toeic-goal" placeholder="700" min="0" max="990"></div>
+    </div>
+    <button class="btn make" id="toeic-ai" style="margin-top:12px">🪄 スコアUPプランを作る（AI）</button>
+    <div id="toeic-out" style="margin-top:12px"></div>
+    <div class="msg" id="toeicMsg"></div>
+  </div>
+
+  <div class="card">
+    <div class="seeds"></div><div class="layers"></div>
+    <h2>🎤 話す練習(発音チェック)</h2>
+    <p class="cap">お手本を聞いて、声に出して、一致度を確認</p>
+    <label class="fl">お手本の英文</label>
+    <textarea id="speak-target" placeholder="例：Could you tell me how to get to the station?" style="min-height:54px"></textarea>
+    <div class="row" style="margin-top:8px">
+      <button class="btn cheese" id="speak-fill" style="flex:1">↪ カード/10個から取り込む</button>
+      <button class="btn" id="speak-listen" style="flex:1">🔊 お手本を聞く</button>
+    </div>
+    <button class="btn make" id="speak-mic" style="margin-top:8px">🎙 話してみる（録音→判定）</button>
+    <div id="speak-result" style="margin-top:12px"></div>
+    <div class="msg" id="speakMsg"></div>
+  </div>
+
+  <div class="card">
+    <div class="seeds"></div><div class="layers"></div>
+    <h2>🧩 4階層整理</h2>
+    <p class="cap">定義→たとえ→詳細→一行まとめ。難しい文法ほど効きます</p>
+    <input type="text" id="tier-topic" placeholder="例：現在完了 / 仮定法過去 / 関係代名詞">
+    <button class="btn cheese" id="tier-ai" style="margin-top:10px">🪄 4階層で整理（AI）</button>
+    <label class="fl" style="margin-top:12px">① 定義</label><textarea id="tier-def" style="min-height:46px"></textarea>
+    <label class="fl">② たとえ</label><textarea id="tier-meta" style="min-height:46px"></textarea>
+    <label class="fl">③ 詳細 <span class="q">(1行ずつ)</span></label><textarea id="tier-detail"></textarea>
+    <label class="fl">④ 一行まとめ</label><textarea id="tier-one" style="min-height:46px"></textarea>
+    <div id="tier-preview" style="margin-top:12px"></div>
+    <div class="msg" id="tierMsg"></div>
+  </div>
+
+  <div class="card">
+    <div class="seeds"></div><div class="layers"></div>
+    <h2>💬 英語フレーズ WHY / WHAT / HOW</h2>
+    <p class="cap">表現を入れると「なぜ使う・意味・どう使う」で整理</p>
+    <input type="text" id="ph-phrase" placeholder="例：Could you possibly... / Let's touch base">
+    <label class="fl" style="margin-top:8px">🎩 丁寧度</label>
+    <div class="chips" id="ph-formal"><span class="chip on" data-v="0">🟢 カジュアル</span><span class="chip" data-v="1">🟡 標準</span><span class="chip" data-v="2">🟠 フォーマル</span><span class="chip" data-v="3">🔴 ビジネス</span></div>
+    <button class="btn make" id="ph-ai" style="margin-top:10px">💬 整理する（AI）</button>
+    <label class="fl" style="margin-top:10px">❓ WHY</label><textarea id="ph-why" style="min-height:44px"></textarea>
+    <label class="fl">📦 WHAT</label><textarea id="ph-what" style="min-height:44px"></textarea>
+    <label class="fl">🔧 HOW <span class="q">(1行ずつ)</span></label><textarea id="ph-how"></textarea>
+    <label class="fl">💬 例文 <span class="q">(1行ずつ)</span></label><textarea id="ph-ex"></textarea>
+    <button class="btn cheese" id="ph-tocard" style="margin-top:12px">🃏 復習カードに追加</button>
+    <div id="ph-preview" style="margin-top:12px"></div>
+    <div class="msg" id="phMsg"></div>
+  </div>
+
+  <div class="card">
+    <div class="seeds"></div><div class="layers"></div>
+    <h2>📝 文章添削（やさしく直す）</h2>
+    <p class="cap">書いた英文を、良い点も認めながらやさしく添削</p>
+    <textarea id="corr-input" placeholder="例：I go to Tokyo yesterday for meeting with client." style="min-height:76px"></textarea>
+    <button class="btn make" id="corr-ai" style="margin-top:12px">🪄 やさしく添削（AI）</button>
+    <div id="corr-out" style="margin-top:12px"></div>
+    <div class="msg" id="corrMsg"></div>
+  </div>
+
+  <div class="card">
+    <div class="seeds"></div><div class="layers"></div>
+    <h2>📌 一行まとめ＆つまずき</h2>
+    <p class="cap">AI生成すると自動で入ります</p>
+    <label class="fl">📌 一行まとめ</label><textarea id="summary" placeholder="例：依頼は『丁寧度』を相手と場面で選ぶ。"></textarea>
+    <label class="fl">⚠️ つまずき <span class="q">(1行ずつ)</span></label><textarea id="pitfalls"></textarea>
+    <div class="msg" id="sMsg"></div>
+  </div>
+
+  <div class="card">
+    <div class="seeds"></div><div class="layers"></div>
+    <h2>🌟 ほめほめメンタリング</h2>
+    <p class="cap">がんばりを褒めて、次の小さな一歩へ</p>
+    <label class="fl">😊 今日がんばったこと</label><textarea id="mt-effort" style="min-height:48px"></textarea>
+    <label class="fl">😟 不安 <span class="q">(任意)</span></label><textarea id="mt-worry" style="min-height:48px"></textarea>
+    <label class="fl">🎯 目標 <span class="q">(任意)</span></label><input type="text" id="mt-goal" placeholder="例：TOEIC 700点 / 面接突破">
+    <button class="btn mint" id="mt-ai" style="margin-top:12px">🪄 褒めて＆背中を押してもらう</button>
+    <div id="mt-out" style="margin-top:12px"></div>
+    <div class="msg" id="mtMsg"></div>
+  </div>
+
+  <div class="card">
+    <div class="seeds"></div><div class="layers"></div>
+    <h2>🗓 間隔反復スケジュール</h2>
+    <p class="cap">忘れる前にもう一度。復習日を自動計算</p>
+    <div class="row">
+      <div><label class="fl">学習日（基準日）</label><input type="text" id="base-date" placeholder="例：2026-06-14"></div>
+      <div><label class="fl">間隔プリセット</label><select id="interval-preset">
+        <option value="1,3,7,14,30">標準（1・3・7・14・30日）</option>
+        <option value="1,2,4,7">短期集中（1・2・4・7日）</option>
+        <option value="3,7,21,60">ゆったり（3・7・21・60日）</option></select></div>
+    </div>
+    <button class="btn cheese" id="calc-sched" style="margin-top:12px">🗓 復習日を計算する</button>
+    <div class="sched" id="sched" style="margin-top:12px"></div>
+    <div class="msg" id="schedMsg"></div>
+  </div>
+
+  <div class="card">
+    <div class="seeds"></div><div class="layers"></div>
+    <h2>📦 持ち帰り（出力）</h2>
+    <p class="cap">md・PDF・CSV・メモ・TXT・Excel</p>
+    <div class="row">
+      <button class="btn" id="outMd">📝 Markdown</button>
+      <button class="btn cheese" id="outMemo">🗒 メモ</button>
+      <button class="btn soft" id="outTxt">📄 TXT</button>
+    </div>
+    <div class="row" style="margin-top:8px">
+      <button class="btn soft" id="outCsv">📊 CSV</button>
+      <button class="btn mint" id="outXls">📗 Excel</button>
+      <button class="btn carrot" id="outPdf">🖨 PDF</button>
+    </div>
+    <div class="out"><textarea id="out" placeholder="ここに出力が出ます。"></textarea></div>
+    <div class="row" style="margin-top:10px">
+      <button class="btn soft" id="copy">📋 コピー</button>
+      <button class="btn soft" id="dl">⬇ ダウンロード</button>
+      <button class="btn mint" id="outAnki">🃏 Anki用CSV</button>
+    </div>
+    <div class="msg" id="oMsg"></div>
+    <p class="hintline">🖨 PDFは印刷ダイアログから「PDFに保存」を選んでください（ポップアップ許可が必要な場合あり）。</p>
+  </div>
+
+  <div class="card">
+    <div class="seeds"></div><div class="layers"></div>
+    <h2>💾 全データの保存・復元</h2>
+    <p class="cap">カード・記録・うさぎをまとめてJSONに（APIキーは除く）</p>
+    <div class="row">
+      <button class="btn cheese" id="save-export">💾 書き出す</button>
+      <button class="btn mint" id="save-import">📥 復元</button>
+      <button class="btn soft" id="save-clear">🧹 学習データ消去</button>
+    </div>
+    <div class="out"><textarea id="save-box" placeholder="「💾書き出す」でJSONが出ます。" style="min-height:100px"></textarea></div>
+    <div class="msg" id="saveMsg"></div>
+  </div>
+
+  <div class="card">
+    <div class="seeds"></div><div class="layers"></div>
+    <h2>🔧 セルフテスト＆ログ</h2>
+    <div class="row"><button class="btn cheese" id="run-test">🧪 テスト実行</button><button class="btn soft" id="clear-log">🧹 ログクリア</button></div>
+    <div id="test-summary" class="tstat" style="margin-top:10px">未実行</div>
+    <details style="margin-top:6px"><summary style="cursor:pointer;font-weight:700;color:var(--sky-d);padding:4px 0">▶ テスト項目の詳細</summary><div id="test-result" style="margin-top:6px"></div></details>
+    <label class="fl">📜 ログ</label>
+    <div id="log-box" style="max-height:200px;overflow:auto;background:#222831;border-radius:12px;padding:10px 12px;font-family:var(--f-mono);font-size:.76rem;line-height:1.6;white-space:pre-wrap"></div>
+  </div>
+
+  </div><!-- /view-study -->
+
+  <div class="foot">面白きこともなき世を面白く 🌏✈️💜 — うさうさ English ボヤージュ（v1.3.0）</div>
+</div>
+
+<div id="mascot"></div>
+
+<script>
+/* ログ基盤 */
+const LOGS=[];
+function renderLog(){const box=document.getElementById("log-box");if(!box)return;
+  box.innerHTML=LOGS.slice(-300).map(l=>`<div class="l-${l.level}">[${l.t}] ${l.level.toUpperCase()}: ${l.msg.replace(/&/g,"&amp;").replace(/</g,"&lt;")}</div>`).join("");box.scrollTop=box.scrollHeight;}
+function pushLog(level,parts){const msg=parts.map(a=>{try{return typeof a==="string"?a:JSON.stringify(a);}catch(e){return String(a);}}).join(" ");LOGS.push({t:new Date().toLocaleTimeString(),level,msg});renderLog();}
+["log","info","warn","error"].forEach(k=>{const orig=console[k]?console[k].bind(console):function(){};console[k]=(...a)=>{try{orig(...a);}catch(e){}pushLog(k,a);};});
+window.addEventListener("error",e=>pushLog("error",[(e.message||"error")]));
+window.addEventListener("unhandledrejection",e=>{const r=e.reason;pushLog("error",["UnhandledRejection: "+((r&&r.message)||r)]);});
+
+const APP_VER="1.3.0(EN)";
+console.info("起動：うさうさ English ボヤージュ "+APP_VER);
+const $=s=>document.querySelector(s);
+const esc=t=>(t||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+const now=new Date();
+const ymd=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,"0")}-${String(now.getDate()).padStart(2,"0")}`;
+const dateLabel=`${now.getFullYear()}年${now.getMonth()+1}月${now.getDate()}日`;
+const MODEL="claude-sonnet-4-6";
+
+/* タブ */
+function switchView(v){const views={study:"#view-study",raise:"#view-raise",eng:"#view-eng",teach:"#view-teach"};
+  Object.keys(views).forEach(k=>{const el=$(views[k]);if(el)el.style.display=(k===v)?"block":"none";});
+  [["study","#tab-study"],["raise","#tab-raise"],["eng","#tab-eng"],["teach","#tab-teach"]].forEach(([k,sel])=>{const t=$(sel);if(t)t.classList.toggle('on',k===v);});
+  if(v==="raise")renderPet();if(typeof updateDueBadge==="function")updateDueBadge();window.scrollTo({top:0,behavior:"smooth"});}
+$("#tab-study").onclick=()=>switchView("study");
+$("#tab-raise").onclick=()=>switchView("raise");
+
+/* やさしくサポート */
+let GENTLE=true;
+function gentleRule(){return GENTLE?"\n【やさしくサポート】とても優しく励まし、難しい言葉を避け、できたことを具体的に褒めて。最後に🐰で一言応援を。":"";}
+$("#gentle-toggle").onclick=()=>{GENTLE=!GENTLE;const b=$("#gentle-toggle");b.classList.toggle('on',GENTLE);b.textContent=GENTLE?"🫶 やさしくサポート：ON":"🫶 やさしくサポート：OFF";};
+
+/* アクセント */
+function accent(){return chipValue("accent","アメリカ英語");}
+function speakLang(){const a=accent();return a.indexOf("イギリス")>=0?"en-GB":"en-US";}
+function accentRule(){const a=accent();if(a.indexOf("イギリス")>=0)return "\n英語はイギリス英語（綴り・語彙・発音）で。発音記号もイギリス式で。";
+  if(a.indexOf("アメリカ")>=0)return "\n英語はアメリカ英語（綴り・語彙・発音）で。発音記号もアメリカ式で。";return "";}
+
+/* 読み上げ */
+let VOICES=[];
+function loadVoices(){try{VOICES=(window.speechSynthesis&&speechSynthesis.getVoices&&speechSynthesis.getVoices())||[];}catch(e){VOICES=[];}}
+if(window.speechSynthesis){loadVoices();try{speechSynthesis.onvoiceschanged=loadVoices;}catch(e){}}
+function speak(text,btn){if(!text)return;
+  if(!("speechSynthesis" in window)){if(btn){btn.textContent="🔇";setTimeout(()=>btn.textContent="🔊",1200);}return;}
+  try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(String(text));const lang=speakLang();u.lang=lang;u.rate=.95;
+    const v=VOICES.find(v=>v.lang&&v.lang.replace("_","-").toLowerCase()===lang.toLowerCase())||VOICES.find(v=>/^en/i.test(v.lang));if(v)u.voice=v;
+    if(btn){u.onstart=()=>btn.classList.add('on');u.onend=u.onerror=()=>btn.classList.remove('on');}speechSynthesis.speak(u);}catch(e){console.error("読み上げ失敗",e.message||e);}}
+function speakSeq(list){if(!("speechSynthesis" in window)||!list.length)return;
+  try{speechSynthesis.cancel();const lang=speakLang();list.forEach(t=>{const u=new SpeechSynthesisUtterance(String(t));u.lang=lang;u.rate=.95;
+    const v=VOICES.find(v=>v.lang&&v.lang.replace("_","-").toLowerCase()===lang.toLowerCase())||VOICES.find(v=>/^en/i.test(v.lang));if(v)u.voice=v;speechSynthesis.speak(u);});}catch(e){console.error(e);}}
+
+/* ダウンロード共通 */
+function downloadFile(text,name,ext,mime){const needBom=(ext==="csv"||ext==="xls");const body=needBom?"\uFEFF"+text:text;
+  const m=mime||(ext==="csv"?"text/csv":ext==="md"?"text/markdown":ext==="xls"?"application/vnd.ms-excel":"text/plain");
+  const fname=`${name}_${ymd}.${ext}`;
+  try{const a=document.createElement('a');
+    if(typeof URL!=="undefined"&&URL.createObjectURL){const url=URL.createObjectURL(new Blob([body],{type:m+";charset=utf-8"}));a.href=url;a.download=fname;a.click();if(URL.revokeObjectURL)URL.revokeObjectURL(url);}
+    else{a.href="data:"+m+";charset=utf-8,"+encodeURIComponent(body);a.download=fname;a.click();}return true;}catch(e){console.error("DL失敗",e.message||e);return false;}}
+
+/* API */
+let API_KEY="";
+function refreshApiStatus(){const el=$("#api-status");if(!el)return;
+  if(API_KEY){el.textContent="🟢 キー設定済み";el.style.background="var(--mint-l)";el.style.color="var(--mint-d)";}
+  else{el.textContent="🟡 未設定（プレビュー環境で動作）";el.style.background="var(--sun-l)";el.style.color="#8a6a13";}}
+function initApiUi(){const inp=$("#api-key");if(!inp)return;
+  inp.addEventListener('input',()=>{API_KEY=inp.value.trim();refreshApiStatus();});
+  $("#api-toggle").addEventListener('click',()=>{const t=inp.type==="password";inp.type=t?"text":"password";$("#api-toggle").textContent=t?"🙈 隠す":"👁 表示";});refreshApiStatus();}
+function aiFetch(body){const headers={"Content-Type":"application/json"};
+  if(API_KEY){headers["x-api-key"]=API_KEY;headers["anthropic-version"]="2023-06-01";headers["anthropic-dangerous-direct-browser-access"]="true";}
+  return fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers,body:JSON.stringify(body)});}
+const MODELS=[MODEL,"claude-sonnet-4-20250514","claude-3-5-sonnet-20241022"];
+async function aiJson(prompt,max){let lastErr;
+  for(const model of MODELS){
+    let res,data;
+    try{res=await aiFetch({model,max_tokens:max||1600,messages:[{role:"user",content:prompt}]});}
+    catch(netErr){lastErr=new Error("通信に失敗しました（ネットワーク/接続）："+(netErr.message||netErr));console.warn("AI通信失敗",model,netErr.message||netErr);continue;}
+    try{data=await res.json();}catch(e){lastErr=new Error("応答を解析できません（HTTP "+(res?res.status:"?")+"）");console.warn("AI応答パース失敗",model,res&&res.status);continue;}
+    if(!res.ok||(data&&(data.error||data.type==="error"))){
+      const em=(data&&data.error&&(data.error.message||data.error.type))||("HTTP "+res.status);
+      lastErr=new Error(em);console.warn("AIエラー応答",model,em);
+      // モデル名が無効/未対応なら次の候補へ。それ以外（レート/権限等）は即中断。
+      if(/model|not[_ ]?found|invalid_request|404|does not exist|unknown/i.test(em))continue;
+      throw lastErr;
+    }
+    const blocks=Array.isArray(data.content)?data.content:[];
+    let text=blocks.filter(b=>b.type==="text").map(b=>b.text).join("\n").replace(/```json|```/g,"").trim();
+    if(!text){lastErr=new Error("AIが空の応答を返しました");continue;}
+    try{return JSON.parse(text);}
+    catch(e){const m=text.match(/\{[\s\S]*\}/);if(m){try{return JSON.parse(m[0]);}catch(_){}}lastErr=new Error("AIの応答をJSONとして読めませんでした");console.warn("JSON解析失敗",model,text.slice(0,120));continue;}
+  }
+  throw lastErr||new Error("生成に失敗しました");}
+function flash(el,k,t){if(!el)return;el.className="msg "+k;el.textContent=t;setTimeout(()=>el.className="msg",4800);}
+
+/* チップ */
+let DECK={}; let activeLevel="初級";let lastExt="md",lastName="英語復習素材";
+function chipBind(id,multi){const c=$("#"+id);if(!c)return;c.addEventListener('click',e=>{const ch=e.target.closest('.chip');if(!ch)return;
+  if(multi)ch.classList.toggle('on');else{[...c.children].forEach(x=>x.classList.remove('on'));ch.classList.add('on');}});}
+["scene","focus","accent"].forEach(id=>chipBind(id,false));chipBind("levels",true);
+function selectedLevels(){return [...$("#levels").querySelectorAll('.chip.on')].map(c=>c.dataset.v);}
+function chipValue(id,fb){const c=$("#"+id+" .chip.on");return c?c.dataset.v:fb;}
+function val(id){return ($("#"+id)?.value||"").trim();}
+
+/* 手入力 */
+$("#m-add").onclick=()=>{const lv=$("#m-level").value;const q=$("#m-q").value.trim();
+  if(!q){flash($("#mMsg"),"err","問いを入力してね。");return;}
+  if(!DECK[lv])DECK[lv]=[];DECK[lv].push({type:$("#m-type").value,q:q.slice(0,300),a:$("#m-a").value.trim().slice(0,500),ipa:val("m-ipa").slice(0,80)});
+  activeLevel=lv;renderTabs();renderList();$("#m-q").value="";$("#m-a").value="";$("#m-ipa").value="";
+  flash($("#mMsg"),"ok",`【${lv}】に1枚足しました（計${DECK[lv].length}枚）。`);};
+
+/* タブ・リスト */
+function renderTabs(){const tabs=$("#ltabs");if(!tabs)return;tabs.innerHTML="";const levels=Object.keys(DECK);
+  if(!levels.length)return;if(!levels.includes(activeLevel))activeLevel=levels[0];
+  levels.forEach(lv=>{const t=document.createElement('div');t.className='ltab'+(lv===activeLevel?' on':'');t.innerHTML=`${esc(lv)}<br><span class="cnt">${DECK[lv].length}枚</span>`;t.onclick=()=>{activeLevel=lv;renderTabs();renderList();};tabs.appendChild(t);});}
+function renderList(){const list=$("#rlist");if(!list)return;list.innerHTML="";const items=DECK[activeLevel]||[];
+  if(!items.length){list.innerHTML=`<div class="rempty">まだ空っぽ。「📅今日の10個」か「🌊作る」で足してね🃏</div>`;if($("#rcount"))$("#rcount").style.display="none";return;}
+  $("#rcount").style.display="block";$("#rcount").textContent=`【${activeLevel}】${items.length}枚 — タップ→🔊→◎○△。◎で🥕GET。`;
+  items.forEach((it,i)=>{const el=document.createElement('div');el.className='fcard';
+    if(typeof it.grade==="number"){el.classList.add('flip','graded','g'+it.grade);}
+    el.innerHTML=`<span class="ftag">${esc(it.type||"カード")}</span>
+      <div class="fq">Q${i+1}. ${esc(it.q||"")}</div>
+      <div class="fa"><b>💡 ${esc(it.a||"")}</b>${it.ipa?`<span class="ipa">${esc(it.ipa)}</span>`:""}<button class="spk" data-text="${encodeURIComponent(it.a||"")}">🔊</button></div>
+      <div class="ftip">タップで答え合わせ</div>
+      <div class="grade"><span class="gbtn s0${it.grade===0?' on':''}" data-g="0">◎ ばっちり</span><span class="gbtn s1${it.grade===1?' on':''}" data-g="1">○ まあまあ</span><span class="gbtn s2${it.grade===2?' on':''}" data-g="2">△ あやしい</span></div>
+      <div class="fnext">${it.next?("🗓 次回："+esc(it.next)):""}</div>`;
+    el.onclick=ev=>{if(ev.target.closest('.grade')||ev.target.closest('.spk'))return;el.classList.toggle('flip');};
+    el.querySelectorAll('.gbtn').forEach(b=>b.onclick=ev=>{ev.stopPropagation();gradeCard(activeLevel,i,+b.dataset.g);});
+    el.querySelectorAll('.spk').forEach(b=>b.onclick=ev=>{ev.stopPropagation();speak(decodeURIComponent(b.dataset.text),b);});
+    list.appendChild(el);});}
+function baseIntervals(){return (val("interval-preset")?$("#interval-preset").value:"1,3,7,14,30").split(",").map(Number).filter(n=>!isNaN(n));}
+function gradeCard(level,idx,grade){const it=DECK[level]&&DECK[level][idx];if(!it)return;it.grade=grade;
+  const ints=baseIntervals();let rep=typeof it.rep==="number"?it.rep:0;
+  if(grade===0)rep=Math.min(rep+1,ints.length-1);else if(grade===2)rep=Math.max(rep-1,0);it.rep=rep;
+  const days=grade===2?Math.max(1,Math.round(ints[rep]/2)):ints[rep];const base=parseDate(val("base-date"))||new Date();it.nextDays=days;it.next=fmt(addDays(base,days));
+  let bonus="";if(grade===0&&!it.carroted){it.carroted=true;awardCarrot(1);bonus=" 🥕+1！";}
+  renderList();flash($("#gMsg"),"ok",`仕分け：${["◎ ばっちり","○ まあまあ","△ あやしい"][grade]} → 次回 +${days}日${bonus}`);}
+$("#flip-all").onclick=()=>{const cards=$("#rlist").querySelectorAll('.fcard');const anyClosed=[...cards].some(c=>!c.classList.contains('flip'));cards.forEach(c=>c.classList.toggle('flip',anyClosed));};
+
+/* 🐰 ペット（まんまる可愛く） */
+let PET={carrots:0,fed:0,exp:0,level:1,happy:50};
+function petLevel(){return Math.floor(PET.exp/10)+1;}
+function petMood(){return PET.happy>=70?"happy":PET.happy>=35?"ok":"sad";}
+function petSvg(mood,want){
+  const FUR="#FFF8F0";
+  /* 黒目・ハイライトなしの丸いボタン目（童話風） */
+  const eyes='<ellipse cx="50" cy="61" rx="3.9" ry="4.7" fill="#2E2620"/><ellipse cx="70" cy="61" rx="3.9" ry="4.7" fill="#2E2620"/>';
+  const mouth=mood==="happy"?'<path d="M54.5 69 Q60 75.5 65.5 69" fill="none" stroke="#C9787A" stroke-width="1.8" stroke-linecap="round"/>'
+    :mood==="ok"?'<path d="M56 69 Q60 71.6 64 69" fill="none" stroke="#C9787A" stroke-width="1.8" stroke-linecap="round"/>'
+    :'<path d="M56 71.5 Q60 67.8 64 71.5" fill="none" stroke="#C9787A" stroke-width="1.8" stroke-linecap="round"/>';
+  const spark=mood==="happy"?'<g fill="#FCD98B"><path d="M93 38 l1.4 3 3 1.4 -3 1.4 -1.4 3 -1.4 -3 -3 -1.4 3 -1.4z"/><path d="M19 44 l1 2.2 2.2 1 -2.2 1 -1 2.2 -1 -2.2 -2.2 -1 2.2 -1z"/></g>':'';
+  const carrot=want?'<g transform="translate(85 84) rotate(24)"><path d="M0 0 l-5 16 l5 3 l5 -3 z" fill="#FF8A3D" stroke="#e6741f" stroke-width="1"/><path d="M-2 -3 l-4 -8 M2 -3 l0 -9 M5 -2 l6 -7" stroke="#5BA34A" stroke-width="3" stroke-linecap="round"/></g>':'';
+  /* ふわふわのシルエット（もこもこの毛の塊） */
+  const puff=(x,y,r)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${FUR}"/>`;
+  const fluff=[[60,30,11],[45,32,10],[34,44,10],[30,59,10.5],[35,73,10],[44,84,10],
+    [75,32,10],[86,44,10],[90,59,10.5],[85,73,10],[76,84,10],
+    [37,95,10],[31,103,9],[44,110,10],[60,113,10.5],[76,110,10],[89,103,9],[83,95,10]].map(p=>puff(p[0],p[1],p[2])).join("");
+  return `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-label="ふわふわうさぎ">
+    <ellipse cx="60" cy="115" rx="29" ry="6" fill="rgba(60,100,130,.10)"/>
+    <ellipse cx="46" cy="25" rx="9.5" ry="19" fill="${FUR}" transform="rotate(-13 46 25)"/>
+    <ellipse cx="74" cy="25" rx="9.5" ry="19" fill="${FUR}" transform="rotate(13 74 25)"/>
+    <ellipse cx="46" cy="26" rx="4.4" ry="12" fill="#FBD3DC" transform="rotate(-13 46 26)"/>
+    <ellipse cx="74" cy="26" rx="4.4" ry="12" fill="#FBD3DC" transform="rotate(13 74 26)"/>
+    <circle cx="42" cy="9" r="6.5" fill="${FUR}"/><circle cx="78" cy="9" r="6.5" fill="${FUR}"/>
+    ${fluff}
+    <ellipse cx="60" cy="94" rx="23" ry="21" fill="${FUR}"/>
+    <circle cx="60" cy="58" r="27" fill="${FUR}"/>
+    <ellipse cx="60" cy="92" rx="13" ry="11" fill="#FFFFFF" opacity=".5"/>
+    ${eyes}
+    <ellipse cx="42" cy="67" rx="6" ry="4" fill="#FBC0D0" opacity=".95"/>
+    <ellipse cx="78" cy="67" rx="6" ry="4" fill="#FBC0D0" opacity=".95"/>
+    <ellipse cx="60" cy="66" rx="2.7" ry="2" fill="#E08AA0"/>
+    <path d="M60 68 V70.2" stroke="#C9787A" stroke-width="1.3" stroke-linecap="round"/>
+    ${mouth}${spark}
+    <ellipse cx="41" cy="101" rx="7" ry="5.5" fill="${FUR}"/>
+    <ellipse cx="79" cy="101" rx="7" ry="5.5" fill="${FUR}"/>
+    ${carrot}
+  </svg>`;}
+function renderPet(){PET.level=petLevel();const svg=petSvg(petMood(),PET.carrots>0);
+  ["#pet-stage2"].forEach(sel=>{const st=$(sel);if(st)st.innerHTML=svg;});
+  const mini=$("#pet-mini-svg");if(mini)mini.innerHTML=petSvg(petMood(),false);
+  const mtext=$("#pet-mini-text");if(mtext)mtext.textContent=`Lv.${PET.level} ／ 🥕${PET.carrots}本 ／ ごきげん${Math.round(PET.happy)}% — 🐰そだてるタブへ`;
+  const set=(id,v)=>{const e=$(id);if(e)e.textContent=v;};const setw=(id,v)=>{const e=$(id);if(e)e.style.width=v;};
+  set("#pet-level2","Lv."+PET.level);set("#pet-carrots2",PET.carrots);
+  setw("#pet-exp2",((PET.exp%10)/10*100)+"%");setw("#pet-happy2",Math.max(0,Math.min(100,PET.happy))+"%");}
+function awardCarrot(n){PET.carrots+=n;renderPet();savePet();}
+function feedPet(msgEl){if(PET.carrots<=0){flash(msgEl,"err","にんじんが足りないよ🥕 カードを◎にするか、ゲームで『覚えた』を選んでね！");return false;}
+  PET.carrots--;PET.fed++;PET.exp++;PET.happy=Math.min(100,PET.happy+9);const before=PET.level;PET.level=petLevel();renderPet();savePet();
+  const st=$("#pet-stage2");if(st){st.classList.remove('bounce');void st.offsetWidth;st.classList.add('bounce');}
+  flash(msgEl,"ok",PET.level>before?`🎉 レベルアップ！Lv.${PET.level}！もぐもぐ😋`:`もぐもぐ😋 うれしそう（累計${PET.fed}本）`);return true;}
+$("#pet-feed2").onclick=()=>feedPet($("#petMsg2"));
+async function loadPet(){try{if(window.storage&&window.storage.get){const r=await window.storage.get("usausa_pet");if(r&&r.value){const o=JSON.parse(r.value);if(o&&typeof o==="object")PET=Object.assign(PET,o);console.info("ペット読込：保存データを復元しました");}}}catch(e){console.info("ペット読込：保存データなし（初回）。新しいうさぎでスタートします🐰");}renderPet();}
+async function savePet(){try{if(window.storage&&window.storage.set)await window.storage.set("usausa_pet",JSON.stringify(PET));}catch(e){}}
+
+/* 📅 今日の10個 */
+let DAILY=[];
+function renderDaily(){const el=$("#d10-list");if(!el)return;el.innerHTML="";if(!DAILY.length)return;
+  DAILY.forEach((d,i)=>{const box=document.createElement("div");box.className="d10";
+    box.innerHTML=`<div class="d-en"><span class="d-num">${i+1}</span>${esc(d.en||"")}${d.ipa?`<span class="ipa">${esc(d.ipa)}</span>`:""}<button class="spk" data-t="${encodeURIComponent(d.en||"")}">🔊</button></div>
+      <div class="d-mean">${esc(d.mean||"")}</div>${d.scene?`<div class="d-scene">🎬 ${esc(d.scene)}</div>`:""}
+      ${d.ex?`<div class="d-ex"><span class="t">${esc(d.ex)}${d.exJp?`<span class="jp">${esc(d.exJp)}</span>`:""}</span><button class="spk" data-t="${encodeURIComponent(d.ex||"")}">🔊</button></div>`:""}`;
+    el.appendChild(box);});
+  el.querySelectorAll('.spk').forEach(b=>b.onclick=()=>speak(decodeURIComponent(b.dataset.t),b));}
+$("#d10-speakall").onclick=()=>{if(!DAILY.length){flash($("#d10Msg"),"err","先に10個を作ってね。");return;}speakSeq(DAILY.map(d=>d.en).filter(Boolean));flash($("#d10Msg"),"ok","続けて読み上げます🔊");};
+$("#d10-addall").onclick=()=>{if(!DAILY.length){flash($("#d10Msg"),"err","先に10個を作ってね。");return;}const lv="初級";if(!DECK[lv])DECK[lv]=[];
+  DAILY.forEach(d=>{DECK[lv].push({type:"単語/フレーズ",q:`「${d.mean||""}」を英語で？${d.scene?"（"+d.scene+"）":""}`,a:`${d.en||""}${d.ex?" ／ 例: "+d.ex:""}`,ipa:d.ipa||""});});
+  activeLevel=lv;renderTabs();renderList();flash($("#d10Msg"),"ok",`【初級】に${DAILY.length}枚追加しました🃏`);};
+$("#d10-ai").onclick=async()=>{const scene=chipValue("scene","日常会話");const topic=val("d10-topic");const goal=val("toeic-goal");const btn=$("#d10-ai");
+  btn.disabled=true;btn.textContent="🪄 選んでいます…";
+  const toeicHint=(scene==="TOEIC"&&goal)?`目標TOEIC ${goal}点の頻出レベルを意識して。`:"";
+  const prompt=`あなたは英語学習者を励ます先生「うさうさ先生🐰」。場面「${scene}」${topic?`（テーマ：${topic}）`:""}で、今日覚える入門〜初級の英単語・フレーズを10個。実用的で頻度が高いものを。${toeicHint}
+各項目に en（英語）/ ipa（発音記号、スラッシュ囲み）/ mean（日本語の意味）/ scene（使う場面・一言）/ ex（やさしい例文）/ exJp（例文の訳）。やさしい日本語、HTMLタグ禁止。${accentRule()}${gentleRule()}
+必ず次のJSONだけ返す：{"items":[{"en":"…","ipa":"…","mean":"…","scene":"…","ex":"…","exJp":"…"}]}`;
+  try{const o=await aiJson(prompt,2800);const items=Array.isArray(o.items)?o.items:[];
+    DAILY=items.slice(0,10).map(x=>({en:String(x.en||"").slice(0,120),ipa:String(x.ipa||"").slice(0,80),mean:String(x.mean||"").slice(0,120),scene:String(x.scene||"").slice(0,120),ex:String(x.ex||"").slice(0,200),exJp:String(x.exJp||"").slice(0,200)})).filter(x=>x.en);
+    if(!DAILY.length)throw new Error("空");renderDaily();flash($("#d10Msg"),"ok",`今日の${DAILY.length}個ができました📅`);
+  }catch(err){flash($("#d10Msg"),"err","生成に失敗。claude.aiプレビュー内でお試しを。（"+(err.message||err)+"）");console.error("10個失敗",err.message||err);}
+  finally{btn.disabled=false;btn.textContent="🪄 今日の10個を作る（AI生成）";}};
+
+/* 単語プール（ゲーム共通） */
+function wordPool(){const pool=[];
+  DAILY.forEach(d=>{if(d.en)pool.push({front:d.en,back:(d.mean||"")+(d.ipa?" "+d.ipa:"")+(d.ex?"\n例: "+d.ex:""),key:d.en});});
+  for(const lv of Object.keys(DECK)){(DECK[lv]||[]).forEach(c=>{if(c.q){const m=(c.a||"").match(/[A-Za-z][A-Za-z' .,!?-]*/);pool.push({front:c.q,back:(c.a||"")+(c.ipa?" "+c.ipa:""),key:m?m[0]:c.q});}});}
+  return pool;}
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+
+/* 🐰 そだてゲーム（覚える＝ごはん） */
+let RG=null;
+function rgStart(only){let pool=(only&&RG&&RG.unknown.length)?RG.unknown.slice():wordPool();
+  if(!pool.length){const st=$("#rg-stage");
+    if(st)st.innerHTML=`<div class="gcard2"><div style="font-size:.95rem;line-height:1.65;margin-bottom:.6rem">まだ覚える単語がないよ🐰<br>ここでサクッと作れます（テーマは任意）↓</div>
+      <input type="text" id="rg-quick-topic" placeholder="例：あいさつ / 空港 / 会議（空欄でもOK）" style="margin-bottom:8px" autocomplete="off">
+      <button class="btn make" id="rg-quick">🪄 さくっと10個つくって始める</button>
+      <div class="hintline" style="margin-top:8px">※ 上の「📖 単語フレーズ集」や、学習タブの「📅今日の10個」で作ったものも使えます。</div></div>`;
+    const q=$("#rg-quick");if(q)q.onclick=()=>rgQuickMake();
+    flash($("#rgMsg"),"ok","ネタがないので、ここで作ろう！下のボタンでOK🐰");return;}
+  RG={pool:shuffle(pool),idx:0,known:[],unknown:[]};rgRender();}
+function rgRender(){const st=$("#rg-stage");if(!st)return;if(!RG){st.innerHTML="";return;}
+  if(RG.idx>=RG.pool.length){rgEnd();return;}const c=RG.pool[RG.idx];
+  st.innerHTML=`<div class="gcard2" id="rgc"><div class="gprog">${RG.idx+1} / ${RG.pool.length}　🥕${PET.carrots}</div>
+    <div class="gfront">${esc(c.front)}<button class="spk" id="rg-spk">🔊</button></div>
+    <div class="gback">${esc(c.back).replace(/\n/g,"<br>")}</div>
+    <button class="btn soft" id="rg-reveal">めくって確認 👀</button>
+    <div class="gbtns" id="rg-judge" style="display:none">
+      <button class="btn mint" id="rg-known">覚えた😊 → 🥕あげる</button>
+      <button class="btn" id="rg-unknown" style="background:linear-gradient(180deg,var(--coral),#d96f5d)">まだ😣</button></div></div>`;
+  $("#rg-spk").onclick=()=>speak(c.key||c.front,$("#rg-spk"));
+  $("#rg-reveal").onclick=()=>{$("#rgc").classList.add('show');$("#rg-reveal").style.display="none";$("#rg-judge").style.display="flex";};
+  $("#rg-known").onclick=()=>{RG.known.push(c);awardCarrot(1);feedPet($("#rgMsg"));RG.idx++;setTimeout(rgRender,350);};
+  $("#rg-unknown").onclick=()=>{RG.unknown.push(c);RG.idx++;rgRender();};}
+function rgEnd(){const st=$("#rg-stage");const k=RG.known.length,u=RG.unknown.length,t=k+u;
+  st.innerHTML=`<div class="gcard2 gsum"><div>結果発表 🎉</div><div class="big">${k} / ${t} 覚えた！</div>
+    <div style="margin:.3rem 0;font-size:.9rem">🥕 ${k}本ぶん、うさぎがもぐもぐしたよ😋</div>
+    <div class="gbtns" style="flex-wrap:wrap">${u?`<button class="btn" id="rg-retry">まだ${u}個をもう一度</button>`:""}<button class="btn soft" id="rg-again">最初から</button></div>
+    <div class="gbtns" style="flex-wrap:wrap;margin-top:8px"><button class="btn cheese" id="rg-dl-u" ${u?"":"disabled"}>⬇ あやしい単語</button><button class="btn cheese" id="rg-dl-a">⬇ 結果(CSV)</button></div></div>`;
+  if(u)$("#rg-retry").onclick=()=>rgStart(true);$("#rg-again").onclick=()=>rgStart(false);
+  $("#rg-dl-u").onclick=()=>{if(!u)return;const txt="あやしい単語（"+dateLabel+"）\n\n"+RG.unknown.map(c=>`■ ${c.front}\n→ ${c.back}`).join("\n\n");flash($("#rgMsg"),downloadFile(txt,"あやしい単語","txt")?"ok":"err","保存しました⬇");};
+  $("#rg-dl-a").onclick=()=>{const rows=[["おもて","うら","結果"].map(csvCell).join(",")];RG.known.forEach(c=>rows.push([c.front,c.back,"覚えた"].map(csvCell).join(",")));RG.unknown.forEach(c=>rows.push([c.front,c.back,"あやしい"].map(csvCell).join(",")));flash($("#rgMsg"),downloadFile(rows.join("\r\n"),"そだてゲーム結果","csv")?"ok":"err","結果(CSV)を保存しました⬇");};}
+$("#rg-start").onclick=()=>rgStart(false);
+
+/* 📖 単語フレーズ集（聞いて・書いて照らす） */
+let COLLECT=[];
+async function rgQuickMake(){const scene=chipValue("scene","日常会話");const topic=val("rg-quick-topic");const btn=$("#rg-quick");
+  if(btn){btn.disabled=true;btn.textContent="🪄 作っています…";}
+  const prompt=`場面「${scene}」${topic?`（テーマ：${topic}）`:""}で覚える入門〜初級の英単語・フレーズを10個。各項目に en（英語）/ ipa（発音記号・スラッシュ囲み）/ mean（意味）/ ex（やさしい例文）。やさしい日本語、英語はそのまま、HTMLタグ禁止。${accentRule()}${gentleRule()}
+必ずJSONだけ返す：{"items":[{"en":"…","ipa":"…","mean":"…","ex":"…"}]}`;
+  try{const o=await aiJson(prompt,2600);const items=Array.isArray(o.items)?o.items:[];
+    const made=items.map(x=>({en:String(x.en||"").slice(0,120),ipa:String(x.ipa||"").slice(0,80),mean:String(x.mean||"").slice(0,120),ex:String(x.ex||"").slice(0,200)})).filter(x=>x.en);
+    if(!made.length)throw new Error("空");
+    COLLECT=(COLLECT||[]).concat(made);renderCollect();saveCollect();
+    flash($("#rgMsg"),"ok",`${made.length}個つくったよ📖 さあスタート！🐰`);rgStart(false);}
+  catch(err){if(btn){btn.disabled=false;btn.textContent="🪄 さくっと10個つくって始める";}
+    flash($("#rgMsg"),"err","AIで作れませんでした（"+(err.message||err)+"）。学習タブの「📅今日の10個」や上の「📖単語フレーズ集」、または✋手入力もお試しを。");console.error("クイック生成失敗",err.message||err);}}
+function normEn(s){return (s||"").toLowerCase().replace(/[^a-z0-9' ]/g," ").replace(/\s+/g," ").trim();}
+function lev(a,b){a=a||"";b=b||"";const m=a.length,n=b.length;if(!m)return n;if(!n)return m;const d=[];for(let i=0;i<=m;i++)d[i]=[i];for(let j=0;j<=n;j++)d[0][j]=j;for(let i=1;i<=m;i++)for(let j=1;j<=n;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[m][n];}
+function renderCollect(){const el=$("#col-list");if(el){el.innerHTML="";if(COLLECT.length){
+  COLLECT.forEach((d,i)=>{const mastered=(d.level||0)>=3;const box=document.createElement("div");box.className="d10";
+    box.innerHTML=`<div class="d-en"><span class="d-num">${i+1}</span>${esc(d.en||"")}${mastered?' <span title="習得済み（★3）" style="font-size:.95rem">🏅</span>':""}${d.ipa?`<span class="ipa">${esc(d.ipa)}</span>`:""}<button class="spk" data-t="${encodeURIComponent(d.en||"")}">🔊</button></div>
+      <div class="d-mean">${esc(d.mean||"")}</div>${d.ex?`<div class="d-ex"><span class="t">${esc(d.ex)}</span><button class="spk" data-t="${encodeURIComponent(d.ex||"")}">🔊</button></div>`:""}`;
+    el.appendChild(box);});
+  el.querySelectorAll('.spk').forEach(b=>b.onclick=()=>speak(decodeURIComponent(b.dataset.t),b));}}
+  if(typeof updateDueBadge==="function")updateDueBadge();}
+$("#col-listen").onclick=()=>{if(!COLLECT.length){flash($("#colMsg"),"err","先に集を作ってね。");return;}speakSeq(COLLECT.map(d=>d.en).filter(Boolean));flash($("#colMsg"),"ok","通して読み上げます🔊 聞きながら覚えよう。");};
+$("#col-ai").onclick=async()=>{const topic=val("col-topic");const num=$("#col-num")?$("#col-num").value:"10";const scene=chipValue("scene","日常会話");const btn=$("#col-ai");
+  btn.disabled=true;btn.textContent="🪄 集を作っています…";
+  const prompt=`場面「${scene}」${topic?`（テーマ：${topic}）`:""}で覚える英単語・フレーズ集を${num}個。各項目に en（英語）/ ipa（発音記号・スラッシュ囲み）/ mean（日本語の意味）/ ex（やさしい例文）。実用的で頻度の高いものを。やさしい日本語、英語はそのまま、HTMLタグ禁止。${accentRule()}${gentleRule()}
+必ずJSONだけ返す：{"items":[{"en":"…","ipa":"…","mean":"…","ex":"…"}]}`;
+  try{const o=await aiJson(prompt,2600);const items=Array.isArray(o.items)?o.items:[];
+    COLLECT=items.map(x=>({en:String(x.en||"").slice(0,120),ipa:String(x.ipa||"").slice(0,80),mean:String(x.mean||"").slice(0,120),ex:String(x.ex||"").slice(0,200)})).filter(x=>x.en);
+    if(!COLLECT.length)throw new Error("空");renderCollect();saveCollect();flash($("#colMsg"),"ok",`${COLLECT.length}個の集ができました📖 🔊で聞いて、✍️で書いて照らそう！`);}
+  catch(err){flash($("#colMsg"),"err","生成に失敗。claude.aiプレビュー内でお試しを。（"+(err.message||err)+"）");console.error("集失敗",err.message||err);}
+  finally{btn.disabled=false;btn.textContent="🪄 単語フレーズ集を作る（AI）";}};
+
+/* 書いて照らす（書き取り練習・正解で🥕→うさぎが食べる） */
+let WP=null;
+$("#col-write").onclick=()=>{if(!COLLECT.length){flash($("#colMsg"),"err","先に集を作ってね。");return;}WP={pool:shuffle(COLLECT.slice()),idx:0,score:0,counted:false};wpRender();};
+function wpRender(){const st=$("#wp-stage");if(!st)return;if(!WP){st.innerHTML="";return;}
+  if(WP.idx>=WP.pool.length){st.innerHTML=`<div class="gcard2 gsum"><div>書き取り終了 ✍️</div><div class="big">${WP.score} / ${WP.pool.length} 正解！</div><div style="font-size:.88rem;margin:.3rem 0">うさぎもいっぱい食べたね🐰🥕</div><button class="btn soft" id="wp-again">もう一度</button></div>`;const a=$("#wp-again");if(a)a.onclick=()=>{WP.idx=0;WP.score=0;WP.counted=false;WP.pool=shuffle(WP.pool);wpRender();};return;}
+  const c=WP.pool[WP.idx];
+  st.innerHTML=`<div class="gcard2"><div class="gprog">${WP.idx+1} / ${WP.pool.length}　🥕${PET.carrots}</div>
+    <div style="font-size:1.05rem;font-weight:700;color:var(--ink);margin:.3rem 0">「${esc(c.mean||"")}」を英語で？</div>
+    <button class="spk" id="wp-hint">🔊 ヒント（英語を聞く）</button>
+    <input type="text" id="wp-input" placeholder="英語を入力…" style="margin-top:10px" autocomplete="off" autocapitalize="off">
+    <div class="gbtns"><button class="btn mint" id="wp-check">✍️ 照らす</button><button class="btn cheese" id="wp-ai">🪄 AIで採点</button></div>
+    <div id="wp-res" style="margin-top:10px"></div></div>`;
+  $("#wp-hint").onclick=()=>speak(c.en,$("#wp-hint"));
+  const inp=$("#wp-input");if(inp){inp.focus();inp.addEventListener('keydown',e=>{if(e.key==="Enter"){e.preventDefault();$("#wp-check").click();}});}
+  $("#wp-check").onclick=()=>wpJudgeLocal(c);
+  $("#wp-ai").onclick=()=>wpJudgeAI(c);}
+function wpReveal(c,ok,extra){const res=$("#wp-res");if(!res)return;
+  if(ok&&!WP.counted){WP.score++;WP.counted=true;awardCarrot(1);feedPet($("#colMsg"));}
+  res.innerHTML=`<div class="${ok?'corr-good':'corr-fix'}" style="margin-top:0">${ok?'🎉 正解！':'📖 照らし合わせ'}　正解：<b>${esc(c.en)}</b>${c.ipa?` <span class="ipa">${esc(c.ipa)}</span>`:""} <button class="spk" id="wp-say">🔊</button>${extra?`<div style="margin-top:.3rem;font-size:.86rem;color:var(--ink-soft)">${esc(extra)}</div>`:""}</div>
+    <button class="btn soft" id="wp-next" style="margin-top:8px">次へ ▶</button>`;
+  const say=$("#wp-say");if(say)say.onclick=()=>speak(c.en,say);
+  const nx=$("#wp-next");if(nx)nx.onclick=()=>{WP.idx++;WP.counted=false;wpRender();};}
+function wpJudgeLocal(c){const ans=normEn(val("wp-input"));const tgt=normEn(c.en);if(!ans){flash($("#colMsg"),"err","英語を入力してね。");return;}
+  if(ans===tgt){wpReveal(c,true,"ばっちり！🐰");}
+  else{const d=lev(ans,tgt);const near=d<=Math.max(1,Math.round(tgt.length*0.2));wpReveal(c,false,near?"おしい！つづり/スペースの差だけかも。もう一度書いてみよう。":"だいじょうぶ、🔊で聞いて見て覚えて、もう一度書いてみよう。");}}
+async function wpJudgeAI(c){const ans=val("wp-input");if(!ans){flash($("#colMsg"),"err","英語を入力してね。");return;}
+  const btn=$("#wp-ai");btn.disabled=true;btn.textContent="🪄 採点中…";
+  const prompt=`英語の書き取りをやさしく採点。意味：「${c.mean}」／模範解答：「${c.en}」／学習者の解答：「${ans}」。言い換え・同義表現・小さなスペルミスは寛容に正解扱い。correct（true/false）と feedback（一言、やさしく具体的に）。HTMLタグ禁止。${gentleRule()}
+必ずJSONだけ返す：{"correct":true,"feedback":"…"}`;
+  try{const o=await aiJson(prompt,500);wpReveal(c,!!o.correct,String(o.feedback||"").slice(0,200));}
+  catch(err){wpJudgeLocal(c);flash($("#colMsg"),"ok","AIに繋がらないので簡易判定にしました。");console.warn("AI採点失敗",err.message||err);}
+  finally{btn.disabled=false;btn.textContent="🪄 AIで採点";}}
+
+/* 集も そだてゲーム・出力プールに含める（後勝ちで上書き） */
+function wordPool(){const pool=[];
+  COLLECT.forEach(d=>{if(d.en)pool.push({front:d.en,back:(d.mean||"")+(d.ipa?" "+d.ipa:"")+(d.ex?"\n例: "+d.ex:""),key:d.en});});
+  DAILY.forEach(d=>{if(d.en)pool.push({front:d.en,back:(d.mean||"")+(d.ipa?" "+d.ipa:"")+(d.ex?"\n例: "+d.ex:""),key:d.en});});
+  for(const lv of Object.keys(DECK)){(DECK[lv]||[]).forEach(c=>{if(c.q){const m=(c.a||"").match(/[A-Za-z][A-Za-z' .,!?-]*/);pool.push({front:c.q,back:(c.a||"")+(c.ipa?" "+c.ipa:""),key:m?m[0]:c.q});}});}
+  return pool;}
+async function loadCollect(){try{if(window.storage&&window.storage.get){const r=await window.storage.get("usausa_collect");if(r&&r.value){COLLECT=JSON.parse(r.value)||[];console.info("単語フレーズ集読込："+COLLECT.length+"個を復元");}}}catch(e){console.info("単語フレーズ集：保存データなし（初回）");}renderCollect();}
+async function saveCollect(){try{if(window.storage&&window.storage.set)await window.storage.set("usausa_collect",JSON.stringify((COLLECT||[]).slice(0,60)));}catch(e){}}
+renderCollect();loadCollect();
+
+/* 💻🎓 専門英語パック（エンジニア／IT研修講師） */
+const PACK_CFG={
+  eng:{persona:"現場の経験豊富なソフトウェアエンジニア",label:"エンジニア英語",defScene:"コードレビュー（指摘・提案）",msgBtn:"🪄 現場フレーズを作る（AI）"},
+  teach:{persona:"ITをやさしく教える研修講師「うさうさ先生🐰」",label:"講師英語",defScene:"授業の開始・進行",msgBtn:"🪄 授業で使う英語を作る（AI）"}
+};
+let PACKS={eng:[],teach:[]};
+function packScene(key){return chipValue(key+"-scene",PACK_CFG[key].defScene);}
+function renderPack(key){const el=$("#"+key+"-list");if(!el)return;el.innerHTML="";const arr=PACKS[key]||[];if(!arr.length)return;
+  arr.forEach((d,i)=>{const box=document.createElement("div");box.className="d10";
+    box.innerHTML=`<div class="d-en"><span class="d-num">${i+1}</span>${esc(d.en||"")}${d.ipa?`<span class="ipa">${esc(d.ipa)}</span>`:""}<button class="spk" data-t="${encodeURIComponent(d.en||"")}">🔊</button><button class="cpy" data-c="${encodeURIComponent(d.en||"")}">📋</button></div>
+      <div class="d-mean">${esc(d.mean||"")}</div>${d.use?`<div class="d-scene">🎬 ${esc(d.use)}</div>`:""}
+      ${d.ex?`<div class="d-ex"><span class="t">${esc(d.ex)}</span><button class="spk" data-t="${encodeURIComponent(d.ex||"")}">🔊</button></div>`:""}`;
+    el.appendChild(box);});
+  el.querySelectorAll('.spk').forEach(b=>b.onclick=()=>speak(decodeURIComponent(b.dataset.t),b));
+  el.querySelectorAll('.cpy').forEach(b=>b.onclick=async()=>{const t=decodeURIComponent(b.dataset.c);try{await navigator.clipboard.writeText(t);}catch(e){const r=document.createElement("textarea");r.value=t;document.body.appendChild(r);r.select();try{document.execCommand("copy");}catch(_){}r.remove();}b.textContent="✓";setTimeout(()=>b.textContent="📋",1200);});}
+async function genPack(key){const cfg=PACK_CFG[key];const scene=packScene(key);const topic=val(key+"-topic");const num=$("#"+key+"-num")?$("#"+key+"-num").value:"8";const btn=$("#"+key+"-ai");
+  btn.disabled=true;btn.textContent="🪄 作っています…";
+  const prompt=`あなたは${cfg.persona}。場面「${scene}」${topic?`（テーマ：${topic}）`:""}で、現場でそのまま使える実用的な英語フレーズ・表現を${num}個。各項目に en（英語）/ ipa（発音記号・スラッシュ囲み）/ mean（日本語の意味）/ use（どんな時に使うか一言）/ ex（自然な例文）。実務で頻出かつ自然なものを。やさしい日本語、英語はそのまま、HTMLタグ禁止。${accentRule()}${gentleRule()}
+必ずJSONだけ返す：{"items":[{"en":"…","ipa":"…","mean":"…","use":"…","ex":"…"}]}`;
+  try{const o=await aiJson(prompt,2800);const items=Array.isArray(o.items)?o.items:[];
+    PACKS[key]=items.map(x=>({en:String(x.en||"").slice(0,160),ipa:String(x.ipa||"").slice(0,80),mean:String(x.mean||"").slice(0,160),use:String(x.use||"").slice(0,160),ex:String(x.ex||"").slice(0,220)})).filter(x=>x.en);
+    if(!PACKS[key].length)throw new Error("空");renderPack(key);flash($("#"+key+"Msg"),"ok",`${PACKS[key].length}個の現場フレーズができました💬 🃏カード化や📖暗記集に追加できます。`);}
+  catch(err){flash($("#"+key+"Msg"),"err","生成に失敗。claude.aiプレビュー内でお試しを。（"+(err.message||err)+"）");console.error("pack失敗",key,err.message||err);}
+  finally{btn.disabled=false;btn.textContent=cfg.msgBtn;}}
+function packToCards(key){const arr=PACKS[key]||[];if(!arr.length){flash($("#"+key+"Msg"),"err","先にフレーズを作ってね。");return;}
+  const lv="中級";if(!DECK[lv])DECK[lv]=[];arr.forEach(d=>{DECK[lv].push({type:PACK_CFG[key].label,q:`「${d.mean||""}」を英語で？${d.use?"（"+d.use+"）":""}`,a:`${d.en||""}${d.ex?" ／ 例: "+d.ex:""}`,ipa:d.ipa||""});});
+  activeLevel=lv;renderTabs();renderList();flash($("#"+key+"Msg"),"ok",`【中級】に${arr.length}枚追加しました🃏（学習タブの復習カードへ）`);}
+function packToCollect(key){const arr=PACKS[key]||[];if(!arr.length){flash($("#"+key+"Msg"),"err","先にフレーズを作ってね。");return;}
+  arr.forEach(d=>{COLLECT.push({en:d.en,ipa:d.ipa||"",mean:d.mean||"",ex:d.ex||""});});if(typeof saveCollect==="function")saveCollect();if(typeof renderCollect==="function")renderCollect();
+  flash($("#"+key+"Msg"),"ok",`📖暗記集に${arr.length}個追加しました（そだてるタブで暗記＆発音できます🐰）`);}
+function packListen(key){const arr=PACKS[key]||[];if(!arr.length){flash($("#"+key+"Msg"),"err","先にフレーズを作ってね。");return;}speakSeq(arr.map(d=>d.en).filter(Boolean));flash($("#"+key+"Msg"),"ok","通して読み上げます🔊");}
+["eng","teach"].forEach(key=>{
+  const sc=$("#"+key+"-scene");if(sc)sc.addEventListener('click',e=>{const c=e.target.closest('.chip');if(!c)return;[...sc.children].forEach(x=>x.classList.remove('on'));c.classList.add('on');});
+  const ai=$("#"+key+"-ai");if(ai)ai.onclick=()=>genPack(key);
+  const ls=$("#"+key+"-listen");if(ls)ls.onclick=()=>packListen(key);
+  const tc=$("#"+key+"-tocards");if(tc)tc.onclick=()=>packToCards(key);
+  const tco=$("#"+key+"-tocollect");if(tco)tco.onclick=()=>packToCollect(key);
+});
+const _te=$("#tab-eng");if(_te)_te.onclick=()=>switchView("eng");
+const _tt=$("#tab-teach");if(_tt)_tt.onclick=()=>switchView("teach");
+
+/* 🧠 暗記モード（交互出題・習得進捗バー・忘却曲線スケジューリング） */
+let MEM=null;
+const MEM_INT=[1,2,4,7,14,30]; /* 覚えた回数(レベル)ごとの次回までの日数 */
+function fmtISO(d){return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;}
+function dueNow(it){return !it.due||it.due<=ymd;}
+function memDir(){return chipValue("mem-dir","en2jp");}
+function memMode(){return chipValue("mem-mode","due");}
+["mem-dir","mem-mode"].forEach(id=>{const el=$("#"+id);if(el)el.addEventListener('click',e=>{const c=e.target.closest('.chip');if(!c)return;[...el.children].forEach(x=>x.classList.remove('on'));c.classList.add('on');});});
+$("#col-mem").onclick=()=>memStart(false);
+function memSchedule(it,known){if(known){it.mem=(it.mem||0)+1;it.level=Math.min((it.level||0)+1,MEM_INT.length);const days=MEM_INT[Math.min((it.level||1)-1,MEM_INT.length-1)];it.due=fmtISO(addDays(new Date(),days));it.nextDays=days;}else{it.level=0;it.due=ymd;it.nextDays=0;}}
+function memStars(it){const lv=Math.min(it.level||0,5);return "●".repeat(lv)+"○".repeat(5-lv)+((it.level||0)>=3?" 🏅":"");}
+function dueCount(){return (COLLECT||[]).filter(dueNow).length;}
+function updateDueBadge(){const n=dueCount();
+  const tab=$("#tab-raise");if(tab)tab.innerHTML='🐰 そだてる'+(n>0?` <span style="background:var(--coral);color:#fff;border-radius:999px;padding:.04em .55em;font-size:.7rem">${n}</span>`:'');
+  const ban=$("#due-banner");if(ban){ban.style.display="block";ban.textContent=n>0?`📆 今日の復習は ${n}件 です。コツコツいこう🐰`:"📆 今日の復習はぜんぶ完了！えらい🎉 また明日ね🐰";}}
+function memStart(only){const src=(COLLECT&&COLLECT.length)?COLLECT:DAILY;const persist=(src===COLLECT);
+  let base=(src||[]).filter(d=>d&&d.en);
+  if(!only&&memMode()==="due"){const due=base.filter(dueNow);if(due.length)base=due;else flash($("#colMsg"),"ok","今日の復習はもう完了！全部から出題します🎉");}
+  let pool=(only&&MEM&&MEM.unknown.length)?MEM.unknown.slice():base.slice();
+  if(!pool.length){flash($("#colMsg"),"err","出す単語がありません。「📖単語フレーズ集」を作るか、出題範囲を『ぜんぶ』にしてね。");return;}
+  MEM={pool:shuffle(pool),idx:0,known:0,unknown:[],persist,src};memRender();}
+function memRender(){const st=$("#mem-stage");if(!st)return;if(!MEM){st.innerHTML="";return;}
+  updateDueBadge();
+  const all=(MEM.src||[]).filter(d=>d&&d.en);const total=all.length||1;const mastered=all.filter(d=>(d.level||0)>=3).length;const dueCnt=all.filter(dueNow).length;
+  const head=`<div style="margin-bottom:8px"><div style="display:flex;justify-content:space-between;font-size:.76rem;color:var(--ink-soft)"><span>🏅 習得 ${mastered}/${total}（★3で習得）</span><span>📆 今日の復習 ${dueCnt}個</span></div><div class="meter"><i style="width:${Math.round(mastered/total*100)}%;background:linear-gradient(90deg,var(--mint),var(--mint-d))"></i></div></div>`;
+  if(MEM.idx>=MEM.pool.length){const k=MEM.known,u=MEM.unknown.length;
+    const ns=MEM.pool.filter(c=>typeof c.nextDays==="number"&&c.nextDays>0).map(c=>c.nextDays);const minNext=ns.length?Math.min(...ns):0;
+    st.innerHTML=head+`<div class="gcard2 gsum"><div>暗記おわり 🧠</div><div class="big">${k} / ${MEM.pool.length} 覚えた！</div>
+      <div style="font-size:.88rem;margin:.3rem 0">うさぎもごきげん🐰🥕${minNext?`<br>📆 覚えた分は約${minNext}日後にまた出ます（忘却曲線）`:""}</div>
+      <div class="gbtns" style="flex-wrap:wrap">${u?`<button class="btn" id="mem-retry">まだ${u}個をもう一度</button>`:""}<button class="btn soft" id="mem-again">最初から</button></div></div>`;
+    const rt=$("#mem-retry");if(rt)rt.onclick=()=>memStart(true);const ag=$("#mem-again");if(ag)ag.onclick=()=>memStart(false);return;}
+  const c=MEM.pool[MEM.idx];let dir=memDir();if(dir==="alt")dir=(MEM.idx%2===0)?"en2jp":"jp2en";
+  const front=dir==="jp2en"?(c.mean||""):(c.en||"");
+  const back=dir==="jp2en"?((c.en||"")+(c.ipa?" "+c.ipa:"")):((c.mean||"")+(c.ipa?" "+c.ipa:""));
+  st.innerHTML=head+`<div class="gcard2" id="memc"><div class="gprog">${MEM.idx+1} / ${MEM.pool.length}　🥕${PET.carrots}　｜ ${dir==="jp2en"?"意味→英語":"英語→意味"}　｜ <span title="覚えた回数レベル">${memStars(c)}</span></div>
+    <div class="gfront">${esc(front)}<button class="spk" id="mem-spk">🔊</button></div>
+    <div class="gback">${esc(back)}${c.ex?`<br><span style="font-size:.85rem;color:var(--ink-soft)">例: ${esc(c.ex)}</span>`:""}</div>
+    <button class="btn soft" id="mem-reveal">めくって確認 👀</button>
+    <div class="gbtns" id="mem-judge" style="display:none"><button class="btn mint" id="mem-known">覚えた😊 → 🥕</button><button class="btn" id="mem-unknown" style="background:linear-gradient(180deg,var(--coral),#d96f5d)">まだ😣</button></div></div>`;
+  $("#mem-spk").onclick=()=>speak(c.en,$("#mem-spk"));
+  $("#mem-reveal").onclick=()=>{$("#memc").classList.add('show');$("#mem-reveal").style.display="none";$("#mem-judge").style.display="flex";};
+  $("#mem-known").onclick=()=>{const prev=c.level||0;memSchedule(c,true);MEM.known++;awardCarrot(1);feedPet($("#colMsg"));
+    if((c.level||0)>=3&&prev<3){awardCarrot(2);const stg=$("#pet-stage2");if(stg){stg.classList.remove('bounce');void stg.offsetWidth;stg.classList.add('bounce');}flash($("#colMsg"),"ok","🏅 習得（★3）達成！ボーナス🥕+2 ゲット！うさぎも大喜び🐰");}
+    if(MEM.persist)saveCollect();MEM.idx++;setTimeout(memRender,350);};
+  $("#mem-unknown").onclick=()=>{memSchedule(c,false);MEM.unknown.push(c);if(MEM.persist)saveCollect();MEM.idx++;memRender();};}
+
+/* 📌 学習記録（ローカル保存） */
+let HISTORY=[];
+function renderHistory(){const el=$("#hist-list");if(!el)return;el.innerHTML="";
+  if(!HISTORY.length){el.innerHTML=`<div class="rempty">まだ記録がありません。学習したら保存してみてね📌</div>`;return;}
+  HISTORY.slice().reverse().forEach(h=>{const d=document.createElement("div");d.className="hist";
+    d.innerHTML=`<span class="hd">${esc(h.date||"")}</span><div class="hb">${esc(h.summary||"")}<br><small>${esc(h.scene||"")} ／ ${esc(h.accent||"")} ／ 10個${h.daily||0}・カード${h.cards||0} ／ 🐰Lv.${h.petLv||1}</small></div><button class="hx" data-id="${h.id}">✕</button>`;
+    d.querySelector('.hx').onclick=()=>{HISTORY=HISTORY.filter(x=>x.id!==h.id);saveHistory();renderHistory();flash($("#histMsg"),"ok","1件削除しました。");};el.appendChild(d);});}
+function snapshot(summary){const cards=Object.values(DECK).reduce((s,a)=>s+a.length,0);
+  return {id:Date.now(),date:dateLabel,scene:chipValue("scene",""),accent:accent(),daily:DAILY.length,cards,petLv:PET.level,summary:(summary||val("hist-note")||val("topic")||"学習記録").slice(0,400)};}
+async function loadHistory(){try{if(window.storage&&window.storage.get){const r=await window.storage.get("usausa_history");if(r&&r.value){HISTORY=JSON.parse(r.value)||[];console.info("学習記録読込："+HISTORY.length+"件を復元しました");}}}catch(e){console.info("学習記録読込：保存データなし（初回）。記録を保存するとここに残ります📌");}renderHistory();}
+async function saveHistory(){try{if(window.storage&&window.storage.set)await window.storage.set("usausa_history",JSON.stringify(HISTORY.slice(-100)));}catch(e){}}
+$("#hist-save").onclick=()=>{HISTORY.push(snapshot());saveHistory();renderHistory();flash($("#histMsg"),"ok","記録を保存しました📌（この端末に残ります）");};
+$("#hist-ai").onclick=async()=>{const btn=$("#hist-ai");btn.disabled=true;btn.textContent="🪄 要約中…";
+  const cards=Object.values(DECK).reduce((s,a)=>s+a.length,0);
+  const words=DAILY.map(d=>d.en).filter(Boolean).slice(0,12).join(", ");
+  const prompt=`あなたは英語学習を見守る先生「うさうさ先生🐰」。今日の学習を1〜2文でやさしく要約してください。場面：${chipValue("scene","")}／今日の単語：${words||"（なし）"}／カード${cards}枚／メモ：${val("hist-note")||"（なし）"}。前向きに、HTMLタグ禁止。${gentleRule()}
+必ず次のJSONだけ返す：{"summary":"…"}`;
+  try{const o=await aiJson(prompt,500);HISTORY.push(snapshot(String(o.summary||"").slice(0,400)));saveHistory();renderHistory();flash($("#histMsg"),"ok","AIが要約して保存しました📌🪄");}
+  catch(err){HISTORY.push(snapshot());saveHistory();renderHistory();flash($("#histMsg"),"ok","AIに繋がらないので、そのまま保存しました📌");console.warn("要約失敗",err.message||err);}
+  finally{btn.disabled=false;btn.textContent="🪄 AI要約して保存";}};
+$("#hist-dl").onclick=()=>{if(!HISTORY.length){flash($("#histMsg"),"err","記録がありません。");return;}
+  let m=`# 📌 うさうさ English 学習記録\n\n`;HISTORY.slice().reverse().forEach(h=>{m+=`## ${h.date}\n- ${h.summary}\n- 場面：${h.scene} ／ ${h.accent} ／ 10個${h.daily}・カード${h.cards} ／ 🐰Lv.${h.petLv}\n\n`;});
+  flash($("#histMsg"),downloadFile(m,"学習記録","md")?"ok":"err","記録を書き出しました⬇");};
+$("#hist-clear").onclick=()=>{if(!confirm("学習記録をすべて消しますか？（うさぎは消えません）"))return;HISTORY=[];saveHistory();renderHistory();flash($("#histMsg"),"ok","記録を全消去しました🧹");};
+
+/* 🎯 TOEIC */
+let TOEIC={};
+function renderTOEIC(){const el=$("#toeic-out");if(!el)return;el.innerHTML="";if(!TOEIC.focus&&!TOEIC.plan&&!TOEIC.gap)return;
+  const box=document.createElement("div");box.className="toeic-box";let h="";
+  if(TOEIC.gap)h+=`<div style="font-size:.9rem;line-height:1.6;margin-bottom:.5rem"><span class="toeic-tag" style="background:var(--coral-l);color:#9c4b41">🎯 ねらい</span><br>${esc(TOEIC.gap)}</div>`;
+  if(TOEIC.focus&&TOEIC.focus.length)h+=`<span class="toeic-tag" style="background:var(--mint-l);color:var(--mint-d)">🔍 伸ばす領域</span><ul>`+TOEIC.focus.map(x=>`<li>${esc(x)}</li>`).join("")+`</ul>`;
+  if(TOEIC.parts&&TOEIC.parts.length)h+=`<span class="toeic-tag" style="background:var(--sky-xl);color:var(--sky-d)">📑 優先パート</span><ul>`+TOEIC.parts.map(x=>`<li>${esc(x)}</li>`).join("")+`</ul>`;
+  if(TOEIC.vocab)h+=`<div style="font-size:.88rem;line-height:1.6;margin:.3rem 0"><span class="toeic-tag" style="background:var(--sun-l);color:#7a5413">📖 語彙</span> ${esc(TOEIC.vocab)}</div>`;
+  if(TOEIC.plan&&TOEIC.plan.length)h+=`<span class="toeic-tag" style="background:var(--sun-l);color:#7a5413">🗓 1週間プラン</span><ul>`+TOEIC.plan.map(x=>`<li>${esc(x)}</li>`).join("")+`</ul>`;
+  box.innerHTML=h;el.appendChild(box);}
+function toeicMdBlock(){if(!TOEIC.focus&&!TOEIC.plan&&!TOEIC.gap)return "";
+  let m=`## 🎯 TOEICスコア支援${(val("toeic-now")||val("toeic-goal"))?`（${val("toeic-now")||"?"}→${val("toeic-goal")||"?"}点）`:""}\n\n`;
+  if(TOEIC.gap)m+=`- ねらい：${TOEIC.gap}\n`;(TOEIC.focus||[]).forEach(x=>m+=`- 領域：${x}\n`);(TOEIC.parts||[]).forEach(x=>m+=`- パート：${x}\n`);if(TOEIC.vocab)m+=`- 語彙：${TOEIC.vocab}\n`;(TOEIC.plan||[]).forEach(x=>m+=`- プラン：${x}\n`);return m+`\n`;}
+$("#toeic-ai").onclick=async()=>{const goal=val("toeic-goal");const cur=val("toeic-now");const btn=$("#toeic-ai");
+  if(!goal){flash($("#toeicMsg"),"err","目標スコアを入れてね（例：700）。");return;}btn.disabled=true;btn.textContent="🪄 プラン作成中…";
+  const prompt=`あなたはTOEIC指導もできる先生「うさうさ先生🐰」。現在${cur||"（不明）"}点→目標${goal}点 のために、現実的で励みになる学習プランを。
+gap（一言）/ focus（領域配列3〜4）/ parts（優先パート配列2〜4・理由一言）/ vocab（語彙レベル助言一言）/ plan（1週間プラン配列4〜5・各1行）。やさしい日本語、HTMLタグ禁止。${gentleRule()}
+必ず次のJSONだけ返す：{"gap":"…","focus":["…"],"parts":["…"],"vocab":"…","plan":["…"]}`;
+  try{const o=await aiJson(prompt,1500);TOEIC={gap:String(o.gap||"").slice(0,300),focus:(o.focus||[]).map(x=>String(x).slice(0,160)).slice(0,6),parts:(o.parts||[]).map(x=>String(x).slice(0,160)).slice(0,6),vocab:String(o.vocab||"").slice(0,200),plan:(o.plan||[]).map(x=>String(x).slice(0,200)).slice(0,7)};
+    renderTOEIC();flash($("#toeicMsg"),"ok",`${cur||"?"}→${goal}点のプランができました🎯`);}
+  catch(err){flash($("#toeicMsg"),"err","生成に失敗。（"+(err.message||err)+"）");console.error(err.message||err);}
+  finally{btn.disabled=false;btn.textContent="🪄 スコアUPプランを作る（AI）";}};
+
+/* 🎤 話す練習 */
+let CORR={};
+function normWords(s){return (s||"").toLowerCase().replace(/[^a-z0-9'\s]/g," ").split(/\s+/).filter(Boolean);}
+function scoreSpeech(target,said){const t=normWords(target);const sset=new Set(normWords(said));let hit=0;const marks=t.map(w=>{const ok=sset.has(w);if(ok)hit++;return{w,ok};});return{pct:t.length?Math.round(hit/t.length*100):0,marks};}
+function renderSpeechResult(target,said){const el=$("#speak-result");const{pct,marks}=scoreSpeech(target,said);
+  const color=pct>=80?"var(--mint-d)":pct>=50?"#8a6a13":"var(--coral)";
+  const cheer=pct>=80?"すばらしい！とてもよく言えています🌟":pct>=50?"いい調子！下線の単語をもう一度👍":"大丈夫、まず🔊お手本をよく聞いてまねしよう🐰";
+  el.innerHTML=`<div class="spk-result"><div>一致度 <span class="spk-score" style="color:${color}">${pct}%</span></div>
+    <div class="spk-words">${marks.map(m=>`<span class="${m.ok?'wd-ok':'wd-no'}">${esc(m.w)}</span>`).join(" ")}</div>
+    <div class="spk-heard">🎙 聞き取れた音声：${esc(said)||"（うまく聞き取れませんでした）"}</div>
+    <div style="margin-top:.5rem;font-size:.88rem;color:var(--ink)">${cheer}</div></div>`;}
+$("#speak-fill").onclick=()=>{let t="";if(CORR&&CORR.corrected)t=CORR.corrected;else if(DAILY.length&&DAILY[0].ex)t=DAILY[0].ex;
+  else{for(const lv of Object.keys(DECK)){const c=(DECK[lv]||[]).find(c=>/[A-Za-z]/.test(c.a||""));if(c){const m=(c.a||"").match(/[A-Z][^.!?]*[.!?]?/);t=m?m[0]:c.a;break;}}}
+  if(!t){flash($("#speakMsg"),"err","取り込める英文がまだありません。");return;}$("#speak-target").value=t;flash($("#speakMsg"),"ok","取り込みました↪");};
+$("#speak-listen").onclick=()=>{const t=val("speak-target");if(!t){flash($("#speakMsg"),"err","お手本の英文を入れてね。");return;}speak(t,$("#speak-listen"));};
+$("#speak-mic").onclick=()=>{const target=val("speak-target");if(!target){flash($("#speakMsg"),"err","先にお手本を入れてね。");return;}
+  const R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R){flash($("#speakMsg"),"err","この環境は音声認識に未対応。🔊お手本でまね練習を🐰");return;}
+  let rec;try{rec=new R();}catch(e){flash($("#speakMsg"),"err","マイクを起動できませんでした。");return;}
+  rec.lang=speakLang();rec.interimResults=false;rec.maxAlternatives=1;const btn=$("#speak-mic");btn.disabled=true;btn.textContent="🎙 聞いています…";flash($("#speakMsg"),"ok","🎙 話してください…");
+  rec.onresult=ev=>{const said=ev.results&&ev.results[0]&&ev.results[0][0]?ev.results[0][0].transcript:"";renderSpeechResult(target,said);flash($("#speakMsg"),"ok","判定しました🎯");};
+  rec.onerror=ev=>{const m=ev&&ev.error?ev.error:"error";flash($("#speakMsg"),"err",(m==="not-allowed"||m==="service-not-allowed")?"マイクが許可されていません。":"音声を取得できませんでした（"+m+"）。");};
+  rec.onend=()=>{btn.disabled=false;btn.textContent="🎙 話してみる（録音→判定）";};
+  try{rec.start();}catch(e){btn.disabled=false;btn.textContent="🎙 話してみる（録音→判定）";flash($("#speakMsg"),"err","起動に失敗しました。");}};
+
+/* 🧩 4階層 */
+function tierData(){return{topic:val("tier-topic"),def:val("tier-def"),meta:val("tier-meta"),detail:val("tier-detail").split("\n").map(x=>x.trim()).filter(Boolean),one:val("tier-one")};}
+function renderTierPreview(){const el=$("#tier-preview");if(!el)return;el.innerHTML="";const t=tierData();if(!t.def&&!t.meta&&!t.detail.length&&!t.one)return;
+  [["t0","① 定義",t.def],["t1","② たとえ",t.meta],["t2","③ 詳細",t.detail.join(" / ")],["t3","④ 一行まとめ",t.one]].forEach(([cls,label,body])=>{if(!body)return;const d=document.createElement("div");d.className="tier "+cls;d.innerHTML=`<span class="tl">${label}</span><div class="tt">${esc(body).replace(/\n/g,"<br>")}</div>`;el.appendChild(d);});}
+["tier-def","tier-meta","tier-detail","tier-one"].forEach(id=>{const el=$("#"+id);if(el)el.addEventListener('input',renderTierPreview);});
+function tierMdBlock(){const t=tierData();if(!t.def&&!t.meta&&!t.detail.length&&!t.one)return "";let m=`## 🧩 4階層整理${t.topic?"："+t.topic:""}\n\n`;
+  if(t.def)m+=`**① 定義**：${t.def}\n\n`;if(t.meta)m+=`**② たとえ**：${t.meta}\n\n`;if(t.detail.length){m+=`**③ 詳細**\n`;t.detail.forEach(d=>m+=`- ${d}\n`);m+=`\n`;}if(t.one)m+=`**④ 一行まとめ**：${t.one}\n\n`;return m;}
+function tierMemoBlock(){const t=tierData();if(!t.def&&!t.meta&&!t.detail.length&&!t.one)return "";let m=`■ 4階層${t.topic?"（"+t.topic+"）":""}\n`;if(t.def)m+=`・定義：${t.def}\n`;if(t.meta)m+=`・たとえ：${t.meta}\n`;t.detail.forEach(d=>m+=`・詳細：${d}\n`);if(t.one)m+=`・一行：${t.one}\n`;return m+`\n`;}
+$("#tier-ai").onclick=async()=>{const topic=val("tier-topic");const btn=$("#tier-ai");if(!topic){flash($("#tierMsg"),"err","整理したい文法・表現を入れてね。");return;}
+  btn.disabled=true;btn.textContent="🪄 整理中…";
+  const prompt=`英語学習者向けに、文法/表現「${topic}」を4階層で。①定義（一言）②たとえ（うさうさラーメン店のような比喩）③詳細（例文を3〜5個の配列）④一行まとめ。やさしい日本語、例文は英語、HTMLタグ禁止。${accentRule()}${gentleRule()}
+必ずJSONだけ返す：{"def":"…","meta":"…","detail":["…"],"one":"…"}`;
+  try{const o=await aiJson(prompt,1300);if(o.def)$("#tier-def").value=String(o.def).slice(0,400);if(o.meta)$("#tier-meta").value=String(o.meta).slice(0,500);if(Array.isArray(o.detail))$("#tier-detail").value=o.detail.map(x=>String(x).replace(/<[^>]+>/g,"").trim()).filter(Boolean).join("\n");if(o.one)$("#tier-one").value=String(o.one).slice(0,300);renderTierPreview();flash($("#tierMsg"),"ok","整理しました🧩");}
+  catch(err){flash($("#tierMsg"),"err","生成に失敗。（"+(err.message||err)+"）");}
+  finally{btn.disabled=false;btn.textContent="🪄 4階層で整理（AI）";}};
+
+/* 💬 フレーズ */
+const FM_LABEL=["🟢 カジュアル","🟡 標準","🟠 フォーマル","🔴 ビジネス／かしこまり"];
+$("#ph-formal").addEventListener('click',e=>{const c=e.target.closest('.chip');if(!c)return;[...$("#ph-formal").children].forEach(x=>x.classList.remove('on'));c.classList.add('on');renderPhPreview();});
+function phFormal(){const c=$("#ph-formal .chip.on");return c?(+c.dataset.v||0):0;}
+function setPhFormal(n){[...$("#ph-formal").querySelectorAll('.chip')].forEach(c=>c.classList.toggle('on',(+c.dataset.v)===n));}
+function phData(){return{phrase:val("ph-phrase"),formal:phFormal(),why:val("ph-why"),what:val("ph-what"),how:val("ph-how").split("\n").map(x=>x.trim()).filter(Boolean),ex:val("ph-ex").split("\n").map(x=>x.trim()).filter(Boolean)};}
+function renderPhPreview(){const el=$("#ph-preview");if(!el)return;el.innerHTML="";const d=phData();if(!d.phrase&&!d.why&&!d.what&&!d.how.length)return;
+  const box=document.createElement("div");box.className="ph";let h=`<div class="phcmd">${esc(d.phrase||"phrase")}<span class="fm f${d.formal}">${FM_LABEL[d.formal]}</span><button class="spk" data-t="${encodeURIComponent(d.phrase||"")}">🔊</button></div><div class="whh">`;
+  if(d.why)h+=`<div class="wrow w-why"><span class="wtag">❓ WHY</span><div class="wbody">${esc(d.why)}</div></div>`;
+  if(d.what)h+=`<div class="wrow w-what"><span class="wtag">📦 WHAT</span><div class="wbody">${esc(d.what)}</div></div>`;
+  if(d.how.length)h+=`<div class="wrow w-how"><span class="wtag">🔧 HOW</span><div class="wbody">`+d.how.map(x=>esc(x)).join("<br>")+`</div></div>`;h+=`</div>`;
+  if(d.ex.length){h+=`<div style="margin-top:8px"><span class="wtag" style="background:var(--mint-l);color:var(--mint-d)">💬 例文</span></div>`;d.ex.forEach((x,i)=>{h+=`<div class="exrow"><code>${esc(x)}</code><button class="spk" data-t="${encodeURIComponent(x)}">🔊</button><button class="cpy" data-ex="${i}">📋</button></div>`;});}
+  if(d.formal>=2)h+=`<div class="dz-note f${d.formal}">🎩 ${d.formal===3?"ビジネス：面接・取引先メールに最適。":"フォーマル：面接やビジネスの場面で好印象。"}</div>`;
+  box.innerHTML=h;el.appendChild(box);
+  el.querySelectorAll('.spk').forEach(b=>b.onclick=()=>speak(decodeURIComponent(b.dataset.t),b));
+  el.querySelectorAll('.cpy').forEach(b=>b.onclick=async()=>{const i=+b.dataset.ex;const txt=(phData().ex[i]||"");try{await navigator.clipboard.writeText(txt);}catch(e){const r=document.createElement("textarea");r.value=txt;document.body.appendChild(r);r.select();try{document.execCommand("copy");}catch(_){}r.remove();}b.textContent="✓";b.classList.add("done");setTimeout(()=>{b.textContent="📋";b.classList.remove("done");},1500);});}
+["ph-phrase","ph-why","ph-what","ph-how","ph-ex"].forEach(id=>{const el=$("#"+id);if(el)el.addEventListener('input',renderPhPreview);});
+function phMdBlock(){const d=phData();if(!d.phrase&&!d.why&&!d.what&&!d.how.length)return "";let m=`## 💬 フレーズ：\`${d.phrase||"phrase"}\`　[${FM_LABEL[d.formal]}]\n\n`;
+  if(d.why)m+=`**❓ WHY**：${d.why}\n\n`;if(d.what)m+=`**📦 WHAT**：${d.what}\n\n`;if(d.how.length){m+=`**🔧 HOW**\n`;d.how.forEach(x=>m+=`- ${x}\n`);m+=`\n`;}if(d.ex.length){m+=`**💬 例文**\n\n`;d.ex.forEach(x=>m+=`> ${x}\n`);m+=`\n`;}return m;}
+function phMemoBlock(){const d=phData();if(!d.phrase&&!d.why&&!d.what&&!d.how.length)return "";let m=`■ フレーズ：${d.phrase||"phrase"}（${FM_LABEL[d.formal]}）\n`;if(d.why)m+=`・WHY：${d.why}\n`;if(d.what)m+=`・WHAT：${d.what}\n`;d.how.forEach(x=>m+=`・HOW：${x}\n`);d.ex.forEach(x=>m+=`・例：${x}\n`);return m+`\n`;}
+$("#ph-ai").onclick=async()=>{const phrase=val("ph-phrase");const btn=$("#ph-ai");if(!phrase){flash($("#phMsg"),"err","表現を入れてね。");return;}
+  btn.disabled=true;btn.textContent="💬 整理中…";
+  const prompt=`英語表現「${phrase}」を WHY/WHAT/HOW で。why（場面）/ what（意味）/ how（使い方コツ3〜5配列）/ ex（例文2〜3配列）/ formal（丁寧度0〜3）。やさしい日本語、例文は英語、HTMLタグ禁止。${accentRule()}${gentleRule()}
+必ずJSONだけ返す：{"why":"…","what":"…","how":["…"],"ex":["…"],"formal":0}`;
+  try{const o=await aiJson(prompt,1200);if(o.why)$("#ph-why").value=String(o.why).slice(0,400);if(o.what)$("#ph-what").value=String(o.what).slice(0,400);if(Array.isArray(o.how))$("#ph-how").value=o.how.map(x=>String(x).replace(/<[^>]+>/g,"").trim()).filter(Boolean).join("\n");if(Array.isArray(o.ex))$("#ph-ex").value=o.ex.map(x=>String(x).replace(/<[^>]+>/g,"").trim()).filter(Boolean).join("\n");setPhFormal(Math.max(0,Math.min(3,parseInt(o.formal,10)||0)));renderPhPreview();flash($("#phMsg"),"ok",`「${phrase}」を整理しました💬`);}
+  catch(err){flash($("#phMsg"),"err","生成に失敗。（"+(err.message||err)+"）");}
+  finally{btn.disabled=false;btn.textContent="💬 整理する（AI）";}};
+$("#ph-tocard").onclick=()=>{const d=phData();if(!d.phrase){flash($("#phMsg"),"err","先に表現を入れてね。");return;}const lv=$("#m-level")?$("#m-level").value:"初級";if(!DECK[lv])DECK[lv]=[];
+  const a=[d.what?("📦 "+d.what):"",d.ex.length?("💬 "+d.ex[0]):"",("🎩 "+FM_LABEL[d.formal])].filter(Boolean).join("　／　");
+  DECK[lv].push({type:"フレーズ",q:`「${d.phrase}」はどんな意味？どんな場面で使う？`,a:a||"（説明を入力）",ipa:""});activeLevel=lv;renderTabs();renderList();flash($("#phMsg"),"ok",`【${lv}】に追加🃏`);};
+
+/* 📝 添削 */
+function renderCorr(){const el=$("#corr-out");if(!el)return;el.innerHTML="";if(!CORR.corrected&&!CORR.encourage)return;
+  const box=document.createElement("div");box.className="corr-box";let h="";
+  if(CORR.encourage)h+=`<div class="corr-enc">🌟 ${esc(CORR.encourage)}</div>`;
+  if(CORR.corrected)h+=`<div class="corr-good"><span class="lbl">✅ 自然な英文</span><div class="txt" id="corr-good-txt"><span>${esc(CORR.corrected)}</span></div></div>`;
+  if(CORR.natural&&CORR.natural!==CORR.corrected)h+=`<div class="corr-good" style="border-color:var(--sky-l)"><span class="lbl" style="color:var(--sky-d)">💫 もっと自然な言い方</span><div class="txt" id="corr-nat-txt"><span>${esc(CORR.natural)}</span></div></div>`;
+  if(CORR.fixes&&CORR.fixes.length){h+=`<div style="font-size:.78rem;font-weight:700;color:var(--ink-soft);margin:.4rem 0 .3rem">🔧 直したポイント</div>`;CORR.fixes.forEach(f=>{h+=`<div class="corr-fix">「<span class="o">${esc(f.from||"")}</span>」→「<span class="n">${esc(f.to||"")}</span>」${f.why?`<span class="why">💡 ${esc(f.why)}</span>`:""}</div>`;});}
+  box.innerHTML=h;el.appendChild(box);
+  const g=$("#corr-good-txt");if(g&&CORR.corrected){const b=document.createElement("button");b.className="spk";b.textContent="🔊";b.onclick=()=>speak(CORR.corrected,b);g.appendChild(b);const c=document.createElement("button");c.className="spk";c.textContent="🎤練習へ";c.onclick=()=>{$("#speak-target").value=CORR.corrected;switchView("study");$("#speak-target").scrollIntoView({behavior:"smooth",block:"center"});};g.appendChild(c);}
+  const n=$("#corr-nat-txt");if(n&&CORR.natural){const b=document.createElement("button");b.className="spk";b.textContent="🔊";b.onclick=()=>speak(CORR.natural,b);n.appendChild(b);}}
+$("#corr-ai").onclick=async()=>{const text=val("corr-input");const btn=$("#corr-ai");if(!text){flash($("#corrMsg"),"err","添削したい英文を入れてね。");return;}
+  btn.disabled=true;btn.textContent="🪄 やさしく添削中…";
+  const prompt=`学習者が書いた英文を添削。間違いを責めず良い点も認めて。英文："""${text.slice(0,1500)}"""
+encourage（良い点一言）/ corrected（自然な英文・全文）/ fixes（{"from","to","why"}最大5）/ natural（もっと自然な言い方・無ければ空）。やさしい日本語、英文は英語、HTMLタグ禁止。${accentRule()}${gentleRule()}
+必ずJSONだけ返す：{"encourage":"…","corrected":"…","fixes":[{"from":"…","to":"…","why":"…"}],"natural":"…"}`;
+  try{const o=await aiJson(prompt,1600);CORR={encourage:String(o.encourage||"").slice(0,400),corrected:String(o.corrected||"").slice(0,1200),natural:String(o.natural||"").slice(0,1200),fixes:(Array.isArray(o.fixes)?o.fixes:[]).map(f=>({from:String(f.from||"").slice(0,200),to:String(f.to||"").slice(0,200),why:String(f.why||"").slice(0,300)})).slice(0,5)};renderCorr();flash($("#corrMsg"),"ok","やさしく添削しました📝");}
+  catch(err){flash($("#corrMsg"),"err","添削に失敗。（"+(err.message||err)+"）");}
+  finally{btn.disabled=false;btn.textContent="🪄 やさしく添削（AI）";}};
+
+/* 🌟 メンタリング */
+let MT={praise:"",tip:"",steps:[]};
+function renderMt(){const el=$("#mt-out");if(!el)return;el.innerHTML="";if(!MT.praise&&!MT.tip&&!(MT.steps&&MT.steps.length))return;
+  if(MT.praise){const d=document.createElement("div");d.className="mt-card mt-praise";d.innerHTML=`<span class="ml">🌟 がんばってるね</span><div>${esc(MT.praise).replace(/\n/g,"<br>")}</div>`;el.appendChild(d);}
+  if(MT.tip){const d=document.createElement("div");d.className="mt-card mt-tip";d.innerHTML=`<span class="ml">💡 アドバイス</span><div>${esc(MT.tip).replace(/\n/g,"<br>")}</div>`;el.appendChild(d);}
+  if(MT.steps&&MT.steps.length){const d=document.createElement("div");d.className="mt-card mt-step";d.innerHTML=`<span class="ml">👣 次の3日でできる一歩</span><ul>`+MT.steps.map(s=>`<li>${esc(s)}</li>`).join("")+`</ul>`;el.appendChild(d);}}
+function localCheer(){const goal=val("mt-goal");const worry=val("mt-worry");
+  const praises=["今日机に向かえたこと自体が立派な投資です🐰","完璧じゃなくていい。今日英語に触れたあなたは昨日より一歩前です✨","がんばりは水面下で積み上がっています🌱","声に出した勇気こそ伸びる人の共通点です👏","苦手と向き合えるのは強さ。ちゃんと見ていますよ🐰💜"];
+  const tip=worry?"不安は小さく分けて。今日は1つだけ完璧に。":"得意を1つ『人に説明できる』状態にすると定着が深まります。";
+  const steps=goal?[`目標「${goal}」へ、今日の10個を声に出す`,"明日は例文を3回音読","明後日はそだてゲームで復習"]:["今日の10個を声に出す","明日は例文を3回音読","明後日はそだてゲームで復習"];
+  return {praise:praises[Math.floor(Math.random()*praises.length)],tip,steps};}
+function mentorMdBlock(){if(!MT.praise&&!MT.tip&&!(MT.steps&&MT.steps.length))return "";let m=`## 🌟 メンタリング\n\n`;if(MT.praise)m+=`**🌟 がんばり**：${MT.praise}\n\n`;if(MT.tip)m+=`**💡 アドバイス**：${MT.tip}\n\n`;if(MT.steps&&MT.steps.length){m+=`**👣 次の一歩**\n`;MT.steps.forEach(s=>m+=`- ${s}\n`);m+=`\n`;}return m;}
+function mentorMemoBlock(){if(!MT.praise&&!MT.tip&&!(MT.steps&&MT.steps.length))return "";let m=`■ メンタリング\n`;if(MT.praise)m+=`・褒め：${MT.praise}\n`;if(MT.tip)m+=`・助言：${MT.tip}\n`;(MT.steps||[]).forEach(s=>m+=`・一歩：${s}\n`);return m+`\n`;}
+$("#mt-ai").onclick=async()=>{const effort=val("mt-effort");const btn=$("#mt-ai");if(!effort&&!val("mt-worry")&&!val("mt-goal")){flash($("#mtMsg"),"err","今日がんばったことを一言でも😊");return;}
+  btn.disabled=true;btn.textContent="🪄 応援作成中…";
+  const prompt=`英語メンター「うさうさ先生🐰」。温かく具体的に励まして。がんばり：${effort||"（なし）"}／不安：${val("mt-worry")||"（なし）"}／目標：${val("mt-goal")||"（なし）"}。praise（2〜3文）/ tip（1〜2文）/ steps（3日でできる行動3つ）。やさしい日本語、HTMLタグ禁止。${gentleRule()}
+必ずJSONだけ返す：{"praise":"…","tip":"…","steps":["…","…","…"]}`;
+  try{const o=await aiJson(prompt,1000);MT={praise:String(o.praise||"").slice(0,600),tip:String(o.tip||"").slice(0,400),steps:(Array.isArray(o.steps)?o.steps:[]).map(x=>String(x).replace(/<[^>]+>/g,"").trim()).filter(Boolean).slice(0,5)};renderMt();flash($("#mtMsg"),"ok","エールが届きました🌟");}
+  catch(err){MT=localCheer();renderMt();flash($("#mtMsg"),"ok","AIに繋がらないので定番エールを🐰💜");}
+  finally{btn.disabled=false;btn.textContent="🪄 褒めて＆背中を押してもらう";}};
+
+/* 出力 */
+function buildMd(){const topic=val("topic")||"（範囲未設定）";
+  let m=`# ✈️ 英語復習素材 — ${topic}\n\n- **場面：** ${chipValue("scene","")}\n- **アクセント：** ${accent()}\n- **作成日：** ${dateLabel}\n\n`;
+  if(DAILY.length){m+=`## 📅 今日の10個\n\n`;DAILY.forEach((d,i)=>{m+=`${i+1}. **${d.en}** ${d.ipa||""} — ${d.mean}${d.scene?`（${d.scene}）`:""}\n`;if(d.ex)m+=`   - 例：${d.ex}${d.exJp?`（${d.exJp}）`:""}\n`;});m+=`\n`;}
+  m+=toeicMdBlock();const sum=val("summary");if(sum)m+=`## 📌 一行まとめ\n\n${sum}\n\n`;
+  const pf=val("pitfalls").split("\n").map(x=>x.trim()).filter(Boolean);if(pf.length){m+=`## ⚠️ つまずき\n\n`;pf.forEach(p=>m+=`- ${p}\n`);m+=`\n`;}
+  m+=tierMdBlock();m+=phMdBlock();const GMARK=["◎","○","△"];
+  for(const lv of Object.keys(DECK)){m+=`## ${lv}（${DECK[lv].length}枚）\n\n`;DECK[lv].forEach((it,i)=>{m+=`### Q${i+1}. ${it.q||""}\n- 種類：${it.type||"-"}${it.ipa?"／発音 "+it.ipa:""}${typeof it.grade==="number"?"／"+GMARK[it.grade]:""}${it.next?"／次回 "+it.next:""}\n- 💡 ${it.a||""}\n\n`;});}
+  if(CORR.corrected){m+=`## 📝 添削\n\n- 直した英文：${CORR.corrected}\n`;(CORR.fixes||[]).forEach(f=>m+=`  - 「${f.from}」→「${f.to}」 ${f.why||""}\n`);m+=`\n`;}
+  const sc=schedText();if(sc)m+=`## 🗓 復習スケジュール\n\n${sc}\n\n`;m+=mentorMdBlock();
+  m+=`---\n\n_うさうさ English ボヤージュ 🌏✈️💜（🐰Lv.${PET.level}・🥕${PET.carrots}本）_\n`;return m;}
+function buildMemo(){const topic=val("topic")||"（範囲未設定）";let m=`英語復習メモ｜${topic}（${chipValue("scene","")}／${accent()}）（${dateLabel}）\n\n`;
+  if(DAILY.length){m+=`■ 今日の10個\n`;DAILY.forEach((d,i)=>{m+=`${i+1}. ${d.en} ${d.ipa||""}：${d.mean}${d.scene?"（"+d.scene+"）":""}\n`;});m+=`\n`;}
+  const sum=val("summary");if(sum)m+=`■ 一行まとめ\n・${sum}\n\n`;const pf=val("pitfalls").split("\n").map(x=>x.trim()).filter(Boolean);if(pf.length){m+=`■ つまずき\n`;pf.forEach(p=>m+=`・${p}\n`);m+=`\n`;}
+  m+=tierMemoBlock();m+=phMemoBlock();const GMARK=["◎","○","△"];
+  for(const lv of Object.keys(DECK)){m+=`■ ${lv}\n`;DECK[lv].forEach(it=>{m+=`Q：${it.q||""}${typeof it.grade==="number"?"（"+GMARK[it.grade]+"）":""}\n→ ${it.a||""}${it.ipa?" "+it.ipa:""}\n`;});m+=`\n`;}
+  if(CORR.corrected)m+=`■ 添削\n・直した英文：${CORR.corrected}\n\n`;m+=mentorMemoBlock();return m.trim()+"\n";}
+function csvCell(s){s=String(s==null?"":s);return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;}
+function buildCsv(){const head=["レベル","種類","No","問い（おもて）","答え（うら）","発音記号"];let rows=[head.map(csvCell).join(",")];
+  for(const lv of Object.keys(DECK)){DECK[lv].forEach((it,i)=>{rows.push([lv,it.type||"",i+1,it.q||"",it.a||"",it.ipa||""].map(csvCell).join(","));});}return rows.join("\r\n");}
+function buildAnki(){let rows=[];for(const lv of Object.keys(DECK)){DECK[lv].forEach(it=>{rows.push([it.q||"",(it.a||"")+(it.ipa?" "+it.ipa:"")+(it.type?"（"+it.type+"／"+lv+"）":"")].map(csvCell).join(","));});}return rows.join("\r\n");}
+function buildXls(){let t='<table border="1"><tr><th>レベル</th><th>種類</th><th>No</th><th>おもて</th><th>うら</th><th>発音記号</th></tr>';
+  for(const lv of Object.keys(DECK)){DECK[lv].forEach((it,i)=>{t+=`<tr><td>${esc(lv)}</td><td>${esc(it.type||"")}</td><td>${i+1}</td><td>${esc(it.q||"")}</td><td>${esc(it.a||"")}</td><td>${esc(it.ipa||"")}</td></tr>`;});}
+  t+='</table>';return '<html><head><meta charset="utf-8"></head><body>'+t+'</body></html>';}
+function hasContent(){return Object.keys(DECK).length||DAILY.length||val("summary")||val("pitfalls")||MT.praise||CORR.corrected||TOEIC.gap;}
+$("#outMd").onclick=()=>{if(!hasContent()){flash($("#oMsg"),"err","先に素材を作ってね。");return;}$("#out").value=buildMd();lastExt="md";lastName="英語復習素材";flash($("#oMsg"),"ok","Markdownを出しました。");};
+$("#outMemo").onclick=()=>{if(!hasContent()){flash($("#oMsg"),"err","先に素材を作ってね。");return;}$("#out").value=buildMemo();lastExt="txt";lastName="英語復習メモ";flash($("#oMsg"),"ok","メモを出しました🗒");};
+$("#outTxt").onclick=()=>{if(!hasContent()){flash($("#oMsg"),"err","先に素材を作ってね。");return;}$("#out").value=buildMemo();lastExt="txt";lastName="英語復習TXT";flash($("#oMsg"),"ok","TXTを出しました📄");};
+$("#outCsv").onclick=()=>{if(!Object.keys(DECK).length){flash($("#oMsg"),"err","カードがありません。");return;}$("#out").value=buildCsv();lastExt="csv";lastName="英語復習カード";flash($("#oMsg"),"ok","CSVを出しました。");};
+$("#outXls").onclick=()=>{if(!Object.keys(DECK).length){flash($("#oMsg"),"err","カードがありません。");return;}const t=buildXls();$("#out").value="（Excel用HTML表。下の⬇ダウンロードで .xls 保存）\n\n"+t;flash($("#oMsg"),downloadFile(t,"英語復習カード","xls")?"ok":"err","Excel(.xls)を保存しました📗");};
+$("#outAnki").onclick=()=>{if(!Object.keys(DECK).length){flash($("#oMsg"),"err","カードがありません。");return;}$("#out").value=buildAnki();lastExt="csv";lastName="英語復習カード_Anki";flash($("#oMsg"),"ok","Anki用CSVを出しました🃏");};
+$("#outPdf").onclick=()=>{const content=$("#out").value||(hasContent()?buildMd():"");if(!content){flash($("#oMsg"),"err","先に出力（md等）を作ってね。");return;}
+  try{const w=window.open("","_blank");if(!w){flash($("#oMsg"),"err","ポップアップを許可してください。代わりにmdをDLできます。");return;}
+    w.document.write('<html><head><meta charset="utf-8"><title>うさうさ English 学習素材</title><style>body{font-family:system-ui,"Hiragino Maru Gothic ProN",sans-serif;padding:28px;white-space:pre-wrap;line-height:1.7;color:#3E4A55}h1{color:#3C7DA8}</style></head><body>'+esc(content)+'</body></html>');
+    w.document.close();w.focus();setTimeout(()=>{try{w.print();}catch(e){}},400);flash($("#oMsg"),"ok","印刷ダイアログから「PDFに保存」を選んでください🖨");}
+  catch(e){flash($("#oMsg"),"err","PDF用の画面を開けませんでした。mdをDLしてください。");console.error("PDF失敗",e.message||e);}};
+$("#copy").onclick=async()=>{const t=$("#out").value;if(!t){flash($("#oMsg"),"err","先に出力してね。");return;}try{await navigator.clipboard.writeText(t);flash($("#oMsg"),"ok","コピーしました！");}catch(e){$("#out").select();flash($("#oMsg"),"ok","選択しました。⌘/Ctrl+Cで。");}};
+$("#dl").onclick=()=>{const t=$("#out").value;if(!t){flash($("#oMsg"),"err","先に出力してね。");return;}flash($("#oMsg"),downloadFile(t,lastName,lastExt)?"ok":"err",`.${lastExt} を保存しました。`);};
+
+/* 間隔反復 */
+function parseDate(s){const m=(s||"").match(/(\d{4})\D(\d{1,2})\D(\d{1,2})/);if(!m)return null;const d=new Date(+m[1],+m[2]-1,+m[3]);return isNaN(d)?null:d;}
+function addDays(d,n){const x=new Date(d);x.setDate(x.getDate()+n);return x;}
+function fmt(d){const w=["日","月","火","水","木","金","土"][d.getDay()];return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}（${w}）`;}
+let SCHED=[];
+function calcSched(){const base=parseDate(val("base-date"))||new Date();const ints=val("interval-preset")?$("#interval-preset").value.split(",").map(Number).filter(n=>!isNaN(n)):[1,3,7,14,30];
+  SCHED=ints.map((n,i)=>({day:n,label:["1回目","2回目","3回目","4回目","5回目","6回目"][i]||(i+1)+"回目",date:fmt(addDays(base,n))}));renderSched();return SCHED;}
+function renderSched(){const el=$("#sched");el.innerHTML="";if(!SCHED.length)return;SCHED.forEach(s=>{const row=document.createElement("div");row.className="srow";row.innerHTML=`<span class="sd">+${s.day}日</span><span class="sl">${esc(s.label)} の復習</span><span class="sdate">${esc(s.date)}</span>`;el.appendChild(row);});}
+function schedText(){if(!SCHED.length)return "";return SCHED.map(s=>`- +${s.day}日（${s.label}）：${s.date}`).join("\n");}
+$("#calc-sched").onclick=()=>{calcSched();flash($("#schedMsg"),"ok","復習日を計算しました🗓");};
+
+/* まとめ生成 */
+$("#make").onclick=async()=>{const topic=val("topic");const scene=chipValue("scene","日常会話");const per=$("#perLevel").value;const levels=selectedLevels();const focus=chipValue("focus","バランス");const material=val("material").slice(0,6000);const btn=$("#make");
+  if(!topic&&!material){flash($("#gMsg"),"err","テーマか教材を入れてね。");return;}if(!levels.length){flash($("#gMsg"),"err","レベルを選んでね。");return;}
+  btn.disabled=true;btn.textContent="🌊 波を立てています…";
+  const focusRule=focus==="バランス"?"":`\n- 重点「${focus}」。`;
+  const sceneRule={"TOEIC":"TOEIC頻出語彙を意識。","面接":"面接で好印象な自己PR・志望動機を。","自己紹介":"名前・所属・経歴・強みを簡潔に。","雑談":"スモールトークと相づちを。","MTG（会議）":"会議の進行・意見・確認の表現を。","報連相":"報告・連絡・相談（進捗・問題・依頼）の言い回しを。","ビジネスメール":"件名・書き出し・依頼・結びの定型表現を。","IT英語（実務）":"会議・レビュー・メールなどIT実務表現を。","日常会話":"日常表現を。","英会話（フリートーク）":"相づち・つなぎ・意見表現を。","旅行・出張":"空港・ホテル・移動の表現を。"}[scene]||"";
+  const matBlock=material?`\n--- 教材 ---\n${material}\n---`:"";
+  const prompt=`英語学習者の復習カードを作って。${matBlock}
+場面：${scene}（${sceneRule}）／テーマ：${topic||"（教材から）"}／レベル：${levels.join("、")}／各${per}枚
+- 各カード：q＝日本語の場面/意味/お題、a＝英語表現＋短いメモ、ipa＝主要英語の発音記号(スラッシュ囲み)
+- type：単語/定型フレーズ/言い回し/文法/つまずき
+- summary（一行まとめ）と pitfalls（配列）も。やさしい日本語、英語はそのまま、HTMLタグ禁止。${focusRule}${accentRule()}${gentleRule()}
+必ずJSONだけ返す：{"summary":"…","pitfalls":["…"],"levels":{"初級":[{"type":"単語","q":"お題","a":"英語＋メモ","ipa":"/.../"}]}}
+※対象レベルのキーだけ。`;
+  try{const o=await aiJson(prompt,3000);const lv=o.levels||{};const out={};
+    for(const k of levels){if(Array.isArray(lv[k]))out[k]=lv[k].map(x=>({type:String(x.type||"").slice(0,30),q:String(x.q||"").slice(0,300),a:String(x.a||"").slice(0,500),ipa:String(x.ipa||"").slice(0,80)})).filter(x=>x.q);}
+    if(!Object.keys(out).length)throw new Error("カードが空");DECK=out;activeLevel=Object.keys(DECK)[0];renderTabs();renderList();
+    if(o.summary&&!val("summary"))$("#summary").value=String(o.summary).slice(0,400);
+    if(Array.isArray(o.pitfalls)&&!val("pitfalls"))$("#pitfalls").value=o.pitfalls.map(x=>String(x).replace(/<[^>]+>/g,"").trim()).filter(Boolean).join("\n");
+    const total=Object.values(DECK).reduce((s,a)=>s+a.length,0);flash($("#gMsg"),"ok",`英語カードを${total}枚つくりました！✈️`);}
+  catch(err){flash($("#gMsg"),"err","生成に失敗。claude.aiプレビュー内でお試しを。（"+(err.message||err)+"）");console.error("生成失敗",err.message||err);}
+  finally{btn.disabled=false;btn.textContent="🌊 練習素材を作る（AI生成）";}};
+
+/* 背景 */
+const cv=$("#crumbs"),cx=cv.getContext("2d");let CW,CH,PT;
+function size(){CW=cv.width=innerWidth;CH=cv.height=innerHeight;}size();addEventListener("resize",size);
+const COL=["255,255,255","205,229,244","148,200,228","127,200,169"];
+function pc(){return{x:Math.random()*CW,y:-20-Math.random()*CH,r:Math.random()*5+3,s:Math.random()*.4+.18,sway:Math.random()*1.1+.3,tw:Math.random()*6.28,col:COL[(Math.random()*COL.length)|0],a:Math.random()*.35+.25};}
+PT=Array.from({length:18},pc);
+function draw(){cx.clearRect(0,0,CW,CH);for(const p of PT){p.y+=p.s;p.x+=Math.sin(p.tw)*p.sway;p.tw+=.015;if(p.y>CH+20)Object.assign(p,pc(),{y:-20});cx.save();cx.translate(p.x,p.y);cx.fillStyle=`rgba(${p.col},${p.a})`;cx.beginPath();cx.arc(0,0,p.r,0,7);cx.arc(p.r*.9,-p.r*.3,p.r*.7,0,7);cx.arc(-p.r*.9,-p.r*.2,p.r*.6,0,7);cx.fill();cx.restore();}requestAnimationFrame(draw);}
+draw();
+
+/* 保存・復元 */
+const SAVE_TEXT_IDS=["topic","perLevel","material","summary","pitfalls","base-date","interval-preset","d10-topic","toeic-now","toeic-goal","tier-topic","tier-def","tier-meta","tier-detail","tier-one","ph-phrase","ph-why","ph-what","ph-how","ph-ex","corr-input","speak-target","mt-effort","mt-worry","mt-goal","hist-note"];
+function chipsState(id){return [...$("#"+id).querySelectorAll('.chip')].map(c=>c.classList.contains('on'));}
+function setChips(id,arr){const c=[...$("#"+id).querySelectorAll('.chip')];c.forEach((ch,i)=>{if(arr&&typeof arr[i]==="boolean")ch.classList.toggle('on',arr[i]);});}
+function collectState(){const st={v:APP_VER,gentle:GENTLE,text:{},chips:{},deck:DECK,daily:DAILY,corr:CORR,sched:SCHED,mt:MT,toeic:TOEIC,pet:PET,history:HISTORY};
+  SAVE_TEXT_IDS.forEach(id=>{const el=$("#"+id);if(el)st.text[id]=el.value;});["scene","levels","focus","accent","ph-formal"].forEach(id=>{if($("#"+id))st.chips[id]=chipsState(id);});return st;}
+function applyState(st){if(!st||typeof st!=="object")throw new Error("形式が不正です");
+  if(typeof st.gentle==="boolean"){GENTLE=st.gentle;const b=$("#gentle-toggle");b.classList.toggle('on',GENTLE);b.textContent=GENTLE?"🫶 やさしくサポート：ON":"🫶 やさしくサポート：OFF";}
+  if(st.text)SAVE_TEXT_IDS.forEach(id=>{const el=$("#"+id);if(el&&st.text[id]!=null)el.value=st.text[id];});
+  if(st.chips)Object.keys(st.chips).forEach(id=>{if($("#"+id))setChips(id,st.chips[id]);});
+  if(st.deck&&typeof st.deck==="object"){DECK=st.deck;renderTabs();renderList();}
+  if(Array.isArray(st.daily)){DAILY=st.daily;renderDaily();}
+  if(st.corr&&typeof st.corr==="object"){CORR=st.corr;renderCorr();}
+  if(Array.isArray(st.sched)){SCHED=st.sched;renderSched();}
+  if(st.mt&&typeof st.mt==="object"){MT=st.mt;renderMt();}
+  if(st.toeic&&typeof st.toeic==="object"){TOEIC=st.toeic;renderTOEIC();}
+  if(st.pet&&typeof st.pet==="object"){PET=Object.assign(PET,st.pet);savePet();}
+  if(Array.isArray(st.history)){HISTORY=st.history;saveHistory();renderHistory();}
+  renderPet();renderTierPreview();renderPhPreview();}
+$("#save-export").onclick=()=>{try{$("#save-box").value=JSON.stringify(collectState(),null,2);flash($("#saveMsg"),"ok","書き出しました（APIキーは含みません）💾");}catch(e){flash($("#saveMsg"),"err","書き出し失敗");console.error(e.message||e);}};
+$("#save-import").onclick=()=>{const raw=$("#save-box").value.trim();if(!raw){flash($("#saveMsg"),"err","復元するテキストを貼ってね。");return;}try{applyState(JSON.parse(raw));flash($("#saveMsg"),"ok","復元しました🐰");}catch(e){flash($("#saveMsg"),"err","復元失敗：テキストを確認してね。（"+(e.message||e)+"）");}};
+$("#save-clear").onclick=()=>{SAVE_TEXT_IDS.forEach(id=>{const el=$("#"+id);if(el)el.value="";});DECK={};renderTabs();renderList();DAILY=[];renderDaily();CORR={};renderCorr();SCHED=[];renderSched();MT={praise:"",tip:"",steps:[]};renderMt();TOEIC={};renderTOEIC();$("#speak-result").innerHTML="";renderTierPreview();renderPhPreview();flash($("#saveMsg"),"ok","学習データを消去しました🧹（うさぎと記録は残ります）");};
+
+/* セルフテスト */
+function runSelfTest(){const T=[];const ok=(n,c,d)=>T.push({name:n,ok:!!c,detail:c?"":(d||"")});const tryFn=(n,f)=>{try{f();ok(n,true);}catch(e){ok(n,false,e.message||String(e));}};
+  console.info("セルフテスト 開始");
+  const ids=["topic","make","outMd","outMemo","outTxt","outCsv","outXls","outAnki","outPdf","copy","dl","summary","pitfalls","base-date","calc-sched","save-export","save-import","save-clear","api-key","ltabs","rlist","out","save-box","m-add","run-test","clear-log","log-box","gentle-toggle","tab-study","tab-raise","accent","scene","levels","focus","d10-ai","d10-list","d10-addall","pet-stage2","pet-feed2","pet-mini-svg","rg-start","rg-stage","hist-ai","hist-save","hist-list","hist-dl","toeic-ai","toeic-out","speak-target","speak-mic","tier-ai","ph-ai","ph-tocard","corr-ai","mt-ai"];
+  ids.forEach(id=>ok("DOM #"+id,!!document.getElementById(id),"なし"));
+  ["make","outMd","outMemo","outTxt","outCsv","outXls","outAnki","outPdf","copy","dl","calc-sched","save-export","save-import","save-clear","m-add","run-test","clear-log","gentle-toggle","tab-study","tab-raise","d10-ai","d10-addall","pet-feed2","rg-start","hist-ai","hist-save","hist-dl","hist-clear","toeic-ai","tier-ai","ph-ai","ph-tocard","corr-ai","mt-ai","speak-mic"].forEach(id=>{const el=document.getElementById(id);ok("束縛 #"+id,el&&typeof el.onclick==="function","未束縛");});
+  ok("speak()あり",typeof speak==="function");ok("speechSynthesis",("speechSynthesis" in window));
+  let extFont=false;try{for(const s of document.styleSheets){if(s.href&&/fonts\.(googleapis|gstatic)/.test(s.href))extFont=true;}}catch(e){}
+  ok("外部フォント未読込",!extFont);
+  ok("esc()",esc('<b>&"')==='&lt;b&gt;&amp;&quot;');
+  ok("csvCell()",csvCell('a,b')==='"a,b"'&&csvCell('he "x"')==='"he ""x"""');
+  ok("scene/accent/focus 既定選択",!!document.querySelector('#scene .chip.on')&&!!document.querySelector('#accent .chip.on')&&!!document.querySelector('#focus .chip.on'));
+  ok("levels 既定で1つ以上",document.querySelectorAll('#levels .chip.on').length>0);
+  tryFn("accent→speakLang",()=>{const c=[...$("#accent").querySelectorAll('.chip')];const cur=c.findIndex(x=>x.classList.contains('on'));
+    c.forEach(x=>x.classList.remove('on'));c.find(x=>x.dataset.v.indexOf("イギリス")>=0).classList.add('on');if(speakLang()!=="en-GB")throw new Error("GB反映なし");
+    c.forEach(x=>x.classList.remove('on'));c[cur>=0?cur:0].classList.add('on');});
+  [["buildMd",buildMd],["buildMemo",buildMemo],["buildCsv",buildCsv],["buildAnki",buildAnki],["buildXls",buildXls],["schedText",schedText],["tierMdBlock",tierMdBlock],["phMdBlock",phMdBlock],["mentorMdBlock",mentorMdBlock],["toeicMdBlock",toeicMdBlock]].forEach(([n,f])=>tryFn("ビルダー "+n,()=>{if(typeof f()!=="string")throw new Error("非文字列");}));
+  tryFn("日付計算",()=>{const d=parseDate("2026-06-14");const a=addDays(d,7);if(a.getDate()!==21||a.getMonth()!==5)throw new Error("addDays誤り");});
+  tryFn("仕分け→間隔伸縮＆🥕",()=>{const bak=JSON.parse(JSON.stringify(DECK));const pc=PET.carrots;const bd=val("base-date");$("#base-date").value="2026-06-14";
+    DECK={"初級":[{type:"単語",q:"q",a:"a"}]};gradeCard("初級",0,1);const std=DECK["初級"][0].nextDays;gradeCard("初級",0,0);const up=DECK["初級"][0].nextDays;DECK["初級"][0].rep=0;gradeCard("初級",0,2);const down=DECK["初級"][0].nextDays;
+    if(!(up>=std))throw new Error("◎延長なし");if(!(down<=std))throw new Error("△短縮なし");if(PET.carrots<=pc)throw new Error("◎で🥕増えず");
+    DECK=bak;PET.carrots=pc;$("#base-date").value=bd;renderTabs();renderList();renderPet();});
+  tryFn("ペット 給餌＆描画",()=>{const bak=JSON.parse(JSON.stringify(PET));PET.carrots=2;PET.exp=9;renderPet();if(!$("#pet-stage2").innerHTML)throw new Error("描画なし");if(!feedPet($("#petMsg2")))throw new Error("給餌不可");if(PET.level<2)throw new Error("LvUPせず");PET=bak;renderPet();});
+  tryFn("10個 描画＆カード追加",()=>{const bak=JSON.parse(JSON.stringify(DECK));const bd=JSON.parse(JSON.stringify(DAILY));DAILY=[{en:"hello",ipa:"/həˈloʊ/",mean:"こんにちは",scene:"あいさつ",ex:"Hello!",exJp:"やあ！"}];renderDaily();if(!document.querySelector('#d10-list .d10'))throw new Error("描画なし");$("#d10-addall").click();if(!Object.values(DECK).some(a=>a.some(c=>(c.a||"").indexOf("hello")>=0)))throw new Error("追加されず");DECK=bak;DAILY=bd;renderTabs();renderList();renderDaily();});
+  tryFn("そだてゲーム プール",()=>{const bd=JSON.parse(JSON.stringify(DAILY));DAILY=[{en:"cat",mean:"ねこ"}];const p=wordPool();if(!p.length)throw new Error("空");DAILY=bd;});
+  tryFn("学習記録 保存→描画",()=>{const bak=JSON.parse(JSON.stringify(HISTORY));HISTORY.push(snapshot("テスト記録"));renderHistory();if($("#hist-list").textContent.indexOf("テスト記録")<0)throw new Error("描画なし");HISTORY=bak;renderHistory();});
+  tryFn("Excel(.xls)生成",()=>{const bak=JSON.parse(JSON.stringify(DECK));DECK={"初級":[{type:"単語",q:"テスト",a:"test",ipa:"/test/"}]};if(buildXls().indexOf("<table")<0||buildXls().indexOf("test")<0)throw new Error("xls不正");DECK=bak;renderTabs();renderList();});
+  tryFn("添削 描画",()=>{const bak=JSON.parse(JSON.stringify(CORR));CORR={encourage:"いいね",corrected:"I went to Tokyo.",fixes:[{from:"go",to:"went",why:"過去形"}],natural:""};renderCorr();if($("#corr-out").textContent.indexOf("went")<0)throw new Error("反映なし");CORR=bak;renderCorr();});
+  tryFn("保存→復元",()=>{const st=collectState();const back=JSON.parse(JSON.stringify(st));if(back.v!==APP_VER)throw new Error("版数不一致");if(!Array.isArray(back.history))throw new Error("history欠落");if(!back.pet)throw new Error("pet欠落");applyState(back);});
+  ok("保存にAPIキー非混入",(()=>{const j=JSON.stringify(collectState());return j.indexOf("api-key")<0&&j.indexOf("sk-ant")<0;})());
+  ok("ログ基盤",Array.isArray(LOGS)&&LOGS.length>0);
+  const pass=T.filter(t=>t.ok).length,fail=T.length-pass;const sum=$("#test-summary");
+  if(sum){sum.className="tstat "+(fail===0?"pass":"fail");sum.textContent=(fail===0?"✅ 全テスト合格":"⚠️ 失敗あり")+`　${pass}/${T.length} 合格`+(fail?`（失敗 ${fail}）`:"")+`　｜ v${APP_VER}`;}
+  const res=$("#test-result");if(res)res.innerHTML=T.map(t=>`<div class="tline"><span>${t.ok?"✅":"❌"}</span><span class="nm">${esc(t.name)}</span>${t.ok?"":`<span class="dt">${esc(t.detail)}</span>`}</div>`).join("");
+  if(fail===0)console.info(`セルフテスト 全${T.length}合格 ✅`);else console.error(`セルフテスト ${fail}失敗 ⚠️ / ${T.length}`);
+  return {pass,fail,total:T.length};}
+$("#run-test").onclick=()=>{runSelfTest();$("#test-summary").scrollIntoView({behavior:"smooth",block:"center"});};
+$("#clear-log").onclick=()=>{LOGS.length=0;renderLog();console.info("ログをクリア");};
+
+/* 起動 */
+$("#mascot").innerHTML=petSvg("happy",false);
+initApiUi();renderTabs();renderList();renderDaily();renderCorr();renderTierPreview();renderPhPreview();renderMt();renderTOEIC();renderHistory();renderPet();
+loadPet();loadHistory();
+console.info("初期化完了。セルフテストを自動実行します。");
+setTimeout(runSelfTest,250);
+</script>
+</body>
+</html>
